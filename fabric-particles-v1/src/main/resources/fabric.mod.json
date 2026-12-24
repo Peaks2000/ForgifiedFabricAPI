@@ -24,6 +24,7 @@
     "main": [
     ],
     "client": [
+      "net.fabricmc.fabric.impl.client.particle.ParticleClientInitializer"
     ]
   },
   "description": "Hooks for registering custom particles.",

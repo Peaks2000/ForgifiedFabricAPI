@@ -5,8 +5,7 @@
   "client": [
     "TerrainParticleMixin",
     "ParticleEngineAccessor",
-    "ParticleEngineMixin",
-    "ParticleResourcesMixin"
+    "ParticleEngineMixin"
   ],
   "injectors": {
     "defaultRequire": 1
