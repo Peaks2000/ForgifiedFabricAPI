@@ -296,7 +296,8 @@ public class HudElementRegistryImpl {
 		map.put(VanillaHudElements.FOOD_BAR, VanillaHudLayers.FOOD_LEVEL);
 		map.put(VanillaHudElements.AIR_BAR, VanillaHudLayers.AIR_LEVEL);
 		map.put(VanillaHudElements.MOUNT_HEALTH, VanillaHudLayers.VEHICLE_HEALTH);
-		map.put(VanillaHudElements.INFO_BAR, VanillaHudLayers.CONTEXTUAL_INFO_BAR);
+		map.put(VanillaHudElements.INFO_BAR, VanillaHudLayers.CONTEXTUAL_INFO_BAR_BACKGROUND);
+		map.put(VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudLayers.CONTEXTUAL_INFO_BAR);
 		map.put(VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudLayers.EXPERIENCE_LEVEL);
 		map.put(VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudLayers.SELECTED_ITEM_NAME);
 		map.put(VanillaHudElements.SPECTATOR_TOOLTIP, VanillaHudLayers.SPECTATOR_TOOLTIP);

@@ -18,15 +18,15 @@ package net.fabricmc.fabric.test.rendering.client.mixin;
 
 import java.util.Map;
 
+import net.neoforged.neoforge.client.gui.PictureInPictureRendererPool;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 import net.minecraft.client.gui.render.GuiRenderer;
-import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 
 @Mixin(GuiRenderer.class)
 public interface GuiRendererAccessor {
-	@Accessor("pictureInPictureRenderers")
-	Map<Class<? extends PictureInPictureRenderState>, PictureInPictureRenderer<?>> getSpecialElementRenderers();
+	@Accessor("pictureInPictureRendererPools")
+	Map<Class<? extends PictureInPictureRenderState>, PictureInPictureRendererPool<?>> getSpecialElementRenderers();
 }

@@ -16,16 +16,27 @@
 
 package net.fabricmc.fabric.mixin.client.rendering;
 
+import java.util.List;
+
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.neoforged.neoforge.client.gui.PictureInPictureRendererRegistration;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import net.minecraft.client.gui.render.GuiRenderer;
 
+import net.fabricmc.fabric.impl.client.rendering.PictureInPictureRendererRegistryImpl;
+
 @Mixin(GuiRenderer.class)
 abstract class GuiRendererMixin {
+	@ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/gui/PictureInPictureRendererPool;createPools(Ljava/util/List;)Ljava/util/Map;"))
+	private static List<PictureInPictureRendererRegistration<?>> includeFabricRenderers(List<PictureInPictureRendererRegistration<?>> factories) {
+		return PictureInPictureRendererRegistryImpl.includeFabricRenderers(factories);
+	}
+
 	@ModifyExpressionValue(method = "addElementToMesh", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;scissorChanged(Lnet/minecraft/client/gui/navigation/ScreenRectangle;Lnet/minecraft/client/gui/navigation/ScreenRectangle;)Z"))
 	private boolean uploadPrimitivesIndividually(boolean original, @Local RenderPipeline pipeline) {
 		return original || pipeline.getPrimitiveTopology().connectedPrimitives;
