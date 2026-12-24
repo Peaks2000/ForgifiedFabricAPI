@@ -113,7 +113,11 @@ abstract class LivingEntityMixin {
 	}
 
 	@ModifyReturnValue(method = "getBedOrientation", at = @At("TAIL"))
-	private Direction onGetSleepingDirection(Direction sleepingDirection, @Local BlockPos sleepingPos) {
+	private @Nullable Direction onGetSleepingDirection(@Nullable Direction sleepingDirection, @Local @Nullable BlockPos sleepingPos) {
+		if (sleepingPos == null) {
+			return sleepingDirection;
+		}
+
 		return EntitySleepEvents.MODIFY_SLEEPING_DIRECTION.invoker().modifySleepDirection((LivingEntity) (Object) this, sleepingPos, sleepingDirection);
 	}
 
