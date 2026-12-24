@@ -25,6 +25,7 @@
     "accessor.ServerLoginPacketListenerImplAccessor",
     "NetworkRegistryMixin",
     "CommonRegisterTaskMixin",
+    "GenericPacketSplitterMixin",
     "FakePlayerNetHandlerMixin"
   ],
   "injectors": {
