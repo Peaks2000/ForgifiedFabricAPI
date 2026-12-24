@@ -14,7 +14,7 @@ import net.fabricmc.fabric.impl.biome.modification.BiomeModificationImpl;
 @Mod(GeneratedEntryPoint.MOD_ID)
 public class FabricBiomeApiV1 {
 	public static final DeferredRegister<MapCodec<? extends BiomeModifier>> BIOME_MODIFIER_SERIALIZERS = DeferredRegister.create(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, GeneratedEntryPoint.MOD_ID);
-	public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<BiomeModificationImpl.FabricBiomeModifier>> FABRIC_BIOME_MODIFIER = BIOME_MODIFIER_SERIALIZERS.register("fabric_biome_modifier", () -> MapCodec.unit(() -> new BiomeModificationImpl.FabricBiomeModifier(BiomeModificationImpl.INSTANCE.getSortedModifiers())));
+	public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<BiomeModificationImpl.FabricBiomeModifier>> FABRIC_BIOME_MODIFIER = BIOME_MODIFIER_SERIALIZERS.register("fabric_biome_modifier", () -> MapCodec.unit(BiomeModificationImpl.FabricBiomeModifier::new));
 
 	public FabricBiomeApiV1(IEventBus bus) {
 		BIOME_MODIFIER_SERIALIZERS.register(bus);

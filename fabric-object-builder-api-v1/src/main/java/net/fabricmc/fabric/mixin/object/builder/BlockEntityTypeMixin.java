@@ -34,7 +34,7 @@ import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityT
 import net.fabricmc.fabric.impl.object.builder.FabricBlockEntityTypeImpl;
 
 @Mixin(BlockEntityType.class)
-public class BlockEntityTypeMixin<T extends BlockEntity> implements FabricBlockEntityType, FabricBlockEntityTypeImpl {
+class BlockEntityTypeMixin<T extends BlockEntity> implements FabricBlockEntityType, FabricBlockEntityTypeImpl {
 	@Mutable
 	@Shadow
 	@Final

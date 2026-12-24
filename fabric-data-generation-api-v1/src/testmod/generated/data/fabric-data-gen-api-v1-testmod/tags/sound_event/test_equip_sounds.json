@@ -1,4 +1,5 @@
 {
+  "remove": [],
   "values": [
     "minecraft:item.armor.equip_turtle",
     "minecraft:item.armor.equip_elytra",

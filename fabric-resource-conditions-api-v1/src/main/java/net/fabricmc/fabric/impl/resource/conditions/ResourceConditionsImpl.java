@@ -29,10 +29,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
@@ -43,6 +45,7 @@ import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.fabricmc.loader.api.FabricLoader;
 
 public final class ResourceConditionsImpl implements ModInitializer {
+	public static final ScopedValue<ResourceManager> CURRENT_RESOURCE_MANAGER = ScopedValue.newInstance();
 	public static final Logger LOGGER = LoggerFactory.getLogger("Fabric Resource Conditions");
 	public static FeatureFlagSet currentFeatures = null;
 	public static Exception DISABLED_RESOURCE_EXCEPTION = new Exception("Disabled resource");
@@ -61,7 +64,7 @@ public final class ResourceConditionsImpl implements ModInitializer {
 		ResourceConditions.register(DefaultResourceConditionTypes.REGISTRY_CONTAINS);
 	}
 
-	public static boolean applyResourceConditions(JsonObject obj, String dataType, Identifier key, RegistryOps.@Nullable RegistryInfoLookup registryInfo) {
+	public static boolean applyResourceConditions(JsonObject obj, String dataType, Identifier key, HolderGetter.@Nullable Provider registryInfo) {
 		boolean debugLogEnabled = ResourceConditionsImpl.LOGGER.isDebugEnabled();
 
 		if (obj.has(ResourceConditions.CONDITIONS_KEY)) {
@@ -86,7 +89,7 @@ public final class ResourceConditionsImpl implements ModInitializer {
 
 	// Condition implementations
 
-	public static boolean conditionsMet(List<ResourceCondition> conditions, RegistryOps.@Nullable RegistryInfoLookup registryInfo, boolean and) {
+	public static boolean conditionsMet(List<ResourceCondition> conditions, HolderGetter.@Nullable Provider registryInfo, boolean and) {
 		for (ResourceCondition condition : conditions) {
 			if (condition.test(registryInfo) != and) {
 				return !and;
@@ -106,17 +109,17 @@ public final class ResourceConditionsImpl implements ModInitializer {
 		return and;
 	}
 
-	public static boolean tagsPopulated(RegistryOps.@Nullable RegistryInfoLookup infoGetter, Identifier registryId, List<Identifier> tags) {
+	public static boolean tagsPopulated(HolderGetter.@Nullable Provider infoGetter, Identifier registryId, List<Identifier> tags) {
 		if (infoGetter == null) {
 			LOGGER.warn("Can't retrieve registry {}, failing tags_populated resource condition check", registryId);
 			return false;
 		}
 
 		ResourceKey<? extends Registry<Object>> registryKey = ResourceKey.createRegistryKey(registryId);
-		Optional<RegistryOps.RegistryInfo<Object>> optionalInfo = infoGetter.lookup(registryKey);
+		Optional<? extends HolderGetter<Object>> optionalInfo = infoGetter.lookup(registryKey);
 
 		if (optionalInfo.isPresent()) {
-			HolderGetter<Object> lookup = optionalInfo.get().getter();
+			HolderGetter<Object> lookup = optionalInfo.get();
 
 			for (Identifier id : tags) {
 				if (lookup.get(TagKey.create(registryKey, id)).isEmpty()) {
@@ -149,20 +152,30 @@ public final class ResourceConditionsImpl implements ModInitializer {
 		return set.isSubsetOf(currentFeatures);
 	}
 
-	public static boolean registryContains(RegistryOps.@Nullable RegistryInfoLookup infoGetter, Identifier registryId, List<Identifier> entries) {
+	public static boolean registryContains(HolderGetter.@Nullable Provider infoGetter, Identifier registryId, List<Identifier> entries) {
 		if (infoGetter == null) {
 			LOGGER.warn("Can't retrieve registry {}, failing registry_contains resource condition check", registryId);
 			return false;
 		}
 
 		ResourceKey<? extends Registry<Object>> registryKey = ResourceKey.createRegistryKey(registryId);
-		Optional<RegistryOps.RegistryInfo<Object>> optionalInfo = infoGetter.lookup(registryKey);
+		Optional<? extends HolderGetter<Object>> optionalInfo = infoGetter.lookup(registryKey);
 
 		if (optionalInfo.isPresent()) {
-			HolderGetter<Object> lookup = optionalInfo.get().getter();
+			HolderGetter<Object> lookup = optionalInfo.get();
 
 			for (Identifier id : entries) {
-				if (lookup.get(ResourceKey.create(registryKey, id)).isEmpty()) {
+				boolean contains;
+
+				if (CURRENT_RESOURCE_MANAGER.isBound() && !(lookup instanceof HolderLookup<?>)) {
+					// Loading getters create forward references even for missing entries. Check files instead.
+					Identifier resourceId = FileToIdConverter.registry(registryKey).idToFile(id);
+					contains = CURRENT_RESOURCE_MANAGER.get().getResource(resourceId).isPresent();
+				} else {
+					contains = lookup.get(ResourceKey.create(registryKey, id)).isPresent();
+				}
+
+				if (!contains) {
 					return false;
 				}
 			}

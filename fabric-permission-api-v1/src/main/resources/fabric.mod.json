@@ -9,20 +9,25 @@
   "contact": {
     "homepage": "https://fabricmc.net",
     "irc": "irc://irc.esper.net:6667/fabric",
-    "issues": "https://github.com/FabricMC/fabric/issues",
-    "sources": "https://github.com/FabricMC/fabric"
+    "discord": "https://discord.fabricmc.net",
+    "issues": "https://github.com/FabricMC/fabric-api/issues",
+    "sources": "https://github.com/FabricMC/fabric-api"
   },
   "authors": [
     "FabricMC"
   ],
   "depends": {
-    "fabricloader": ">=0.18.4"
+    "fabricloader": ">=0.20.0"
   },
   "entrypoints": {
   },
   "description": "General-use permission api",
   "mixins": [
-    "fabric-permission-api-v1.mixins.json"
+    "fabric-permission-api-v1.mixins.json",
+    {
+      "config": "fabric-permission-api-v1.client.mixins.json",
+      "environment": "client"
+    }
   ],
   "accessWidener": "fabric-permission-api-v1.classtweaker",
   "custom": {

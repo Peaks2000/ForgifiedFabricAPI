@@ -1,6 +1,7 @@
 version = getSubprojectVersion(project)
 
 moduleDependencies(project, [
+	'fabric-registry-sync-v0',
 	':fabric-api-base',
 	':fabric-rendering-v1',
 	':fabric-transitive-access-wideners-v1'

@@ -31,12 +31,10 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.login.ClientboundCustomQueryPacket;
-import net.minecraft.network.protocol.login.ClientboundLoginCompressionPacket;
 import net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -76,14 +74,11 @@ public final class ServerLoginNetworkAddon extends AbstractNetworkAddon<ServerLo
 	// return true if no longer ticks query
 	public boolean queryTick() {
 		if (this.firstQueryTick) {
-			// Send the compression packet now so clients receive compressed login queries
-			this.sendCompressionPacket();
-
 			ServerLoginConnectionEvents.QUERY_START.invoker().onLoginStart(this.listener, this.server, this, this.waits::add);
 			this.firstQueryTick = false;
 		}
 
-		AtomicReference<Throwable> error = new AtomicReference<>();
+		AtomicReference<@Nullable Throwable> error = new AtomicReference<>();
 		this.waits.removeIf(future -> {
 			if (!future.isDone()) {
 				return false;
@@ -91,33 +86,34 @@ public final class ServerLoginNetworkAddon extends AbstractNetworkAddon<ServerLo
 
 			try {
 				future.get();
-			} catch (ExecutionException ex) {
-				Throwable caught = ex.getCause();
+			} catch (ExecutionException | InterruptedException | CancellationException ex) {
+				Throwable cause = ex instanceof ExecutionException ? ex.getCause() : null;
+				Throwable caught = cause == null ? ex : cause;
 				error.getAndUpdate(oldEx -> {
 					if (oldEx == null) {
 						return caught;
 					}
 
-					oldEx.addSuppressed(caught);
+					if (oldEx != caught) {
+						oldEx.addSuppressed(caught);
+					}
+
 					return oldEx;
 				});
-			} catch (InterruptedException | CancellationException ignored) {
-				// ignore
 			}
 
 			return true;
 		});
 
-		return this.channels.isEmpty() && this.waits.isEmpty();
-	}
+		Throwable failure = error.get();
 
-	private void sendCompressionPacket() {
-		// Compression is not needed for local transport
-		if (this.server.getCompressionThreshold() >= 0 && !this.connection.isMemoryConnection()) {
-			this.connection.send(new ClientboundLoginCompressionPacket(this.server.getCompressionThreshold()),
-					PacketSendListener.thenRun(() -> connection.setupCompression(server.getCompressionThreshold(), true))
-			);
+		if (failure != null) {
+			this.logger.error("Login synchronization failed", failure);
+			this.listener.disconnect(Component.literal("Login synchronization failed"));
+			return false;
 		}
+
+		return this.channels.isEmpty() && this.waits.isEmpty();
 	}
 
 	/**

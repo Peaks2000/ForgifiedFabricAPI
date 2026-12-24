@@ -22,7 +22,6 @@ val modrinthId: String by project
 
 val META_PROJECTS: List<String> = listOf(
     "deprecated",
-    "internal",
     "fabric-api-bom",
     "fabric-api-catalog"
 )
@@ -56,6 +55,7 @@ println("Version: $version")
 val injectedInterfaces = configurations.create("injectedInterfaces")
 val ENABLE_RECOMP_FOR = listOf(
     "fabric-data-attachment-api-v1",
+    "fabric-data-generation-api-v1",
     "fabric-object-builder-api-v1",
     "fabric-rendering-v1"
 )

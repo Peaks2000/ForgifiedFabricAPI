@@ -9,8 +9,9 @@
   "contact": {
     "homepage": "https://fabricmc.net",
     "irc": "irc://irc.esper.net:6667/fabric",
-    "issues": "https://github.com/FabricMC/fabric/issues",
-    "sources": "https://github.com/FabricMC/fabric"
+    "discord": "https://discord.fabricmc.net",
+    "issues": "https://github.com/FabricMC/fabric-api/issues",
+    "sources": "https://github.com/FabricMC/fabric-api"
   },
   "authors": [
     "FabricMC"
@@ -21,9 +22,10 @@
     ]
   },
   "depends": {
-    "fabricloader": ">=0.18.4",
+    "fabricloader": ">=0.20.0",
     "minecraft": ">=26.1-rc.2",
     "fabric-api-base": "*",
+    "fabric-registry-sync-v0": "*",
     "fabric-rendering-v1": "*",
     "fabric-transitive-access-wideners-v1": "*"
   },

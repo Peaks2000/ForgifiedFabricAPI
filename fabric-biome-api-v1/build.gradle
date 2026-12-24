@@ -8,7 +8,8 @@ testDependencies(project, [
 	':fabric-api-base',
 	':fabric-resource-loader-v1',
 	':fabric-registry-sync-v0',
-//	':fabric-data-generation-api-v1'
+	':fabric-resource-conditions-api-v1',
+	':fabric-data-generation-api-v1'
 ])
 
 //fabricApi {
@@ -26,9 +27,7 @@ testDependencies(project, [
 sourceSets {
 	testmod {
 		resources {
-			srcDirs += [
-				'src/testmod/generated'
-			]
+			srcDir 'src/testmod/generated'
 		}
 	}
 }
@@ -44,3 +43,7 @@ sourceSets {
 //}
 
 //generateResources.dependsOn runDatagen
+
+moduleDependencies(project, [
+	'fabric-registry-sync-v0'
+])

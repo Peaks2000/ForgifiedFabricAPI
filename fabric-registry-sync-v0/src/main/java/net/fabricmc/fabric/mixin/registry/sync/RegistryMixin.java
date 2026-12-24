@@ -7,5 +7,5 @@ import net.minecraft.core.Registry;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(Registry.class)
-public interface RegistryMixin extends FabricRegistry {
+interface RegistryMixin extends FabricRegistry {
 }

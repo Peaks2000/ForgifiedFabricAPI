@@ -33,9 +33,9 @@ import net.minecraft.world.level.material.LavaFluid;
 import net.fabricmc.fabric.api.block.v1.FluidFlowEvents;
 
 @Mixin(FlowingFluid.class)
-public abstract class FlowingFluidMixin extends Fluid {
-	public FlowingFluidMixin() {
-		super();
+abstract class FlowingFluidMixin extends Fluid {
+	FlowingFluidMixin(Properties properties) {
+		super(properties);
 	}
 
 	@Inject(method = "spreadTo", at = @At("HEAD"), cancellable = true)

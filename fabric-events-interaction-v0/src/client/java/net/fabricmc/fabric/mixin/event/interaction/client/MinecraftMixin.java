@@ -31,11 +31,12 @@ import net.minecraft.client.Options;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.component.SwingAnimation;
 
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 
 @Mixin(Minecraft.class)
-public abstract class MinecraftMixin {
+abstract class MinecraftMixin {
 	@Unique
 	private boolean attackCancelled;
 

@@ -26,7 +26,7 @@ import net.fabricmc.fabric.impl.networking.context.PacketContextSetter;
 
 // Lowered the default priority, as this should happen before other mods.
 @Mixin(value = PacketEncoder.class, priority = 500)
-public class PacketEncoderMixin implements PacketContextSetter {
+class PacketEncoderMixin implements PacketContextSetter {
 	@Unique
 	private PacketContext packetContext;
 

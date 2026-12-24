@@ -109,7 +109,7 @@ abstract class GenerateForgeModEntrypoint : DefaultTask() {
             .joinToString(separator = separator)
         val testEnvSetup = if (testEnvironment.get())
             """// Setup test environment
-                    net.neoforged.neoforge.registries.GameData.unfreezeData();$separator"""
+                    net.fabricmc.fabric.impl.gametest.TestRegistries.unfreeze();$separator"""
         else ""
 
         val template = """

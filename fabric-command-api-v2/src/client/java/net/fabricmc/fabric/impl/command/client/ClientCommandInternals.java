@@ -19,9 +19,12 @@ package net.fabricmc.fabric.impl.command.client;
 import com.mojang.brigadier.CommandDispatcher;
 import org.jspecify.annotations.Nullable;
 
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.fabricmc.fabric.mixin.command.CommandBoxAccessor;
+import net.fabricmc.fabric.mixin.command.client.SuggestionBoxAccessor;
 
 public final class ClientCommandInternals {
 	private static @Nullable CommandDispatcher<FabricClientCommandSource> activeDispatcher;
@@ -36,5 +39,7 @@ public final class ClientCommandInternals {
 
 	public interface LastReceivedCommandsPacketAccessor {
 		@Nullable ClientboundCommandsPacket fabric_api$getLastReceivedCommandsPacket();
+
+		void fabric_api$setLastReceivedCommandsPacket(ClientboundCommandsPacket packet);
 	}
 }

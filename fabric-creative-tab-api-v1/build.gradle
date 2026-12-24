@@ -5,6 +5,10 @@ moduleDependencies(project, [
 	'fabric-resource-loader-v1'
 ])
 
+testDependencies(project, [
+	':fabric-client-gametest-api-v1'
+])
+
 loom {
 	accessWidenerPath = file('src/main/resources/fabric-creative-tab-api-v1.classtweaker')
 }

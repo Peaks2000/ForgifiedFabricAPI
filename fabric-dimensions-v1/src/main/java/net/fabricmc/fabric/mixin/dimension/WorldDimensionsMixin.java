@@ -35,7 +35,7 @@ import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 
 @Mixin(WorldDimensions.class)
-public class WorldDimensionsMixin {
+class WorldDimensionsMixin {
 	@Unique
 	private static final ScopedValue<Registry<LevelStem>> REGISTRY = ScopedValue.newInstance();
 

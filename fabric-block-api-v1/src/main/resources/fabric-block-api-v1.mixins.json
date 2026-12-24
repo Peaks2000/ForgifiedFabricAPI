@@ -10,7 +10,15 @@
     "FlowingFluidMixin",
     "LavaFluidMixin",
     "LiquidBlockMixin",
-    "LivingEntityMixin"
+    "LivingEntityMixin",
+    "fluid.EntityFluidInteractionAccessor",
+    "fluid.EntityFluidInteractionMixin",
+    "fluid.EntityMixin",
+    "fluid.FluidMixin",
+    "fluid.FluidPropertiesMixin",
+    "fluid.LivingEntityAccessor",
+    "fluid.LivingEntityMixin",
+    "fluid.TrackerAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

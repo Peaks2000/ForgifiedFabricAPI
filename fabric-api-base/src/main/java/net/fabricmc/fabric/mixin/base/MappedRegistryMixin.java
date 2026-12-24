@@ -43,15 +43,15 @@ public abstract class MappedRegistryMixin<T> extends BaseMappedRegistry<T> imple
 	}
 
 	@Inject(
-			method = "register(ILnet/minecraft/resources/ResourceKey;Ljava/lang/Object;Lnet/minecraft/core/RegistrationInfo;)Lnet/minecraft/core/Holder$Reference;",
+			method = "register(Lnet/minecraft/resources/ResourceKey;Ljava/lang/Object;Lnet/minecraft/core/RegistrationInfo;)Lnet/minecraft/core/Holder$Reference;",
 			at = @At(
 					value = "INVOKE",
 					target = "Ljava/util/List;forEach(Ljava/util/function/Consumer;)V"
 			)
 	)
-	private void beforeOnAddCallback(int id, ResourceKey<T> key, T value, RegistrationInfo registrationInfo, CallbackInfoReturnable<Holder.Reference<T>> cir) {
+	private void beforeOnAddCallback(ResourceKey<T> key, T value, RegistrationInfo registrationInfo, CallbackInfoReturnable<Holder.Reference<T>> cir) {
 		if (this.fabric_gatherCallbacks && this.addCallbacks.isEmpty()) {
-			this.fabric_bufferedAddCallbacks.add(new AddData<>(id, key, value));
+			this.fabric_bufferedAddCallbacks.add(new AddData<>(getId(value), key, value));
 		}
 	}
 }

@@ -3,7 +3,8 @@
   "package": "net.fabricmc.fabric.mixin.creativetab.client",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "CreativeModeInventoryScreenMixin"
+    "CreativeModeInventoryScreenMixin",
+    "CreativeModeTabPageManagerAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

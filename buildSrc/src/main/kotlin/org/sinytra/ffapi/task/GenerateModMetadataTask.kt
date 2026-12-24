@@ -1,5 +1,6 @@
 package org.sinytra.ffapi.task
 
+import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import com.moandjiezana.toml.TomlWriter
 import org.gradle.api.DefaultTask
@@ -167,7 +168,7 @@ abstract class GenerateModMetadataTask : DefaultTask() {
             val modproperties = mutableMapOf<String, Any>();
 
             if (isTestMod) {
-                modproperties["sinytra:use_default_fluid_type"] = true
+                json.getAsJsonObject("custom")?.entrySet()?.forEach { modproperties[it.key] = convertCustomValue(it.value) }
             }
 
             if (normalModid != originalModid) {
@@ -199,5 +200,13 @@ abstract class GenerateModMetadataTask : DefaultTask() {
             output.parent.createDirectories()
             TomlWriter().write(modsToml, output.toFile())
         }
+    }
+
+    private fun convertCustomValue(value: JsonElement): Any = when {
+        value.isJsonObject -> value.asJsonObject.entrySet().associate { it.key to convertCustomValue(it.value) }
+        value.isJsonArray -> value.asJsonArray.map(::convertCustomValue)
+        value.asJsonPrimitive.isBoolean -> value.asBoolean
+        value.asJsonPrimitive.isNumber -> value.asInt
+        else -> value.asString
     }
 }

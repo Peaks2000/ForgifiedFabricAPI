@@ -52,7 +52,7 @@ public class AttachmentSavedData extends SavedData {
 				var data = new AttachmentSavedData(server);
 				// Note: Side effect here, keep an eye on this
 				((GlobalAttachmentsImpl) data.server.globalAttachments()).doDeserializeAttachments(TagValueInput.create(reporter, data.server.registryAccess(), tag));
-				return !reporter.isEmpty()
+				return reporter.hasErrors()
 						? DataResult.error(() -> "Deserialisation error in level attachments: " + reporter.getReport())
 						: DataResult.success(data);
 			}
@@ -60,7 +60,7 @@ public class AttachmentSavedData extends SavedData {
 			try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(reporterContext, LOGGER)) {
 				var tag = TagValueOutput.createWithContext(reporter, data.server.registryAccess());
 				((GlobalAttachmentsImpl) data.server.globalAttachments()).serializeAttachments(tag);
-				return !reporter.isEmpty()
+				return reporter.hasErrors()
 						? DataResult.error(() -> "Serialisation error in level attachments: " + reporter.getReport())
 						: DataResult.success(tag.buildResult());
 			}

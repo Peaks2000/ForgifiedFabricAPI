@@ -31,6 +31,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import com.google.common.base.Preconditions;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import org.apache.commons.lang3.function.FailableConsumer;
@@ -39,7 +40,6 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.joml.Vector2i;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -51,9 +51,9 @@ import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractCycleButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.screens.Screen;
@@ -76,7 +76,7 @@ import net.fabricmc.fabric.impl.client.gametest.screenshot.TestScreenshotCompari
 import net.fabricmc.fabric.impl.client.gametest.screenshot.TestScreenshotOptionsImpl;
 import net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl;
 import net.fabricmc.fabric.impl.client.gametest.world.TestWorldBuilderImpl;
-import net.fabricmc.fabric.mixin.client.gametest.gui.CycleButtonAccessor;
+import net.fabricmc.fabric.mixin.client.gametest.gui.AbstractCycleButtonAccessor;
 import net.fabricmc.fabric.mixin.client.gametest.gui.ScreenAccessor;
 import net.fabricmc.fabric.mixin.client.gametest.lifecycle.OptionsAccessor;
 import net.fabricmc.fabric.mixin.client.gametest.screenshot.DeltaTrackerDefaultValueAccessor;
@@ -276,7 +276,7 @@ public final class ClientGameTestContextImpl implements ClientGameTestContext {
 	}
 
 	private static boolean pressMatchingButton(AbstractWidget widget, String text) {
-		var clickEvent = new MouseButtonInfo(GLFW.GLFW_KEY_UNKNOWN, 0);
+		var clickEvent = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0);
 
 		if (widget instanceof Button button) {
 			if (text.equals(button.getMessage().getString())) {
@@ -285,8 +285,8 @@ public final class ClientGameTestContextImpl implements ClientGameTestContext {
 			}
 		}
 
-		if (widget instanceof CycleButton<?> button) {
-			CycleButtonAccessor accessor = (CycleButtonAccessor) button;
+		if (widget instanceof AbstractCycleButton<?> button) {
+			AbstractCycleButtonAccessor accessor = (AbstractCycleButtonAccessor) button;
 
 			if (text.equals(accessor.getName().getString())) {
 				button.onPress(clickEvent);
@@ -381,15 +381,16 @@ public final class ClientGameTestContextImpl implements ClientGameTestContext {
 
 	private <T> T doTakeScreenshot(TestScreenshotCommonOptionsImpl<?> options, Function<NativeImage, T> screenshotConsumer) {
 		ThreadingImpl.checkOnGametestThread("doTakeScreenshot");
+		Vector2i screenshotSize = options.size != null ? options.size : computeOnClient(client -> new Vector2i(client.getWindow().getScreenWidth(), client.getWindow().getScreenHeight()));
 
 		Vector2i prevSize = computeOnClient(client -> {
 			int prevWidth = client.getWindow().getWidth();
 			int prevHeight = client.getWindow().getHeight();
 
-			if (options.size != null) {
-				client.getWindow().setWidth(options.size.x);
-				client.getWindow().setHeight(options.size.y);
-				client.gameRenderer.mainRenderTarget().resize(options.size.x, options.size.y);
+			if (prevWidth != screenshotSize.x || prevHeight != screenshotSize.y) {
+				client.getWindow().setWidth(screenshotSize.x);
+				client.getWindow().setHeight(screenshotSize.y);
+				client.gameRenderer.resize(screenshotSize.x, screenshotSize.y);
 			}
 
 			return new Vector2i(prevWidth, prevHeight);
@@ -400,7 +401,7 @@ public final class ClientGameTestContextImpl implements ClientGameTestContext {
 				DeltaTracker.DefaultValue deltaTracker = DeltaTrackerDefaultValueAccessor.create(options.deltaTicks);
 				client.gameRenderer.update(deltaTracker);
 				client.gameRenderer.extract(deltaTracker, true);
-				client.gameRenderer.render(deltaTracker, true);
+				client.gameRenderer.render();
 				RenderSystem.getDevice().createCommandEncoder().submit();
 				CompletableFuture<T> resultFuture = new CompletableFuture<>();
 
@@ -424,11 +425,11 @@ public final class ClientGameTestContextImpl implements ClientGameTestContext {
 		} catch (ExecutionException | InterruptedException e) {
 			throw new RuntimeException(e);
 		} finally {
-			if (options.size != null) {
+			if (!prevSize.equals(screenshotSize)) {
 				computeOnClient(client -> {
 					client.getWindow().setWidth(prevSize.x);
 					client.getWindow().setHeight(prevSize.y);
-					client.gameRenderer.mainRenderTarget().resize(prevSize.x, prevSize.y);
+					client.gameRenderer.resize(prevSize.x, prevSize.y);
 					return null;
 				});
 			}

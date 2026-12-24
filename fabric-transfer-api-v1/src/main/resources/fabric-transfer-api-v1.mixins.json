@@ -5,6 +5,7 @@
   "mixins": [
     "CompoundContainerAccessor",
     "FluidMixin",
+    "InsertIntoContainerDispenseBehaviorMixin",
     "ItemContainerContentsAccessor",
     "ItemMixin",
     "ItemStackAccessor",

@@ -9,18 +9,24 @@
   "contact": {
     "homepage": "https://fabricmc.net",
     "irc": "irc://irc.esper.net:6667/fabric",
-    "issues": "https://github.com/FabricMC/fabric/issues",
-    "sources": "https://github.com/FabricMC/fabric"
+    "discord": "https://discord.fabricmc.net",
+    "issues": "https://github.com/FabricMC/fabric-api/issues",
+    "sources": "https://github.com/FabricMC/fabric-api"
   },
   "authors": [
     "FabricMC"
   ],
   "depends": {
-    "fabricloader": ">=0.18.4",
+    "fabricloader": ">=0.20.0",
     "fabric-api-lookup-api-v1": "*",
     "fabric-rendering-fluids-v1": "*"
   },
   "description": "A common API for the transfer of fluids, items and other game resources.",
+  "entrypoints": {
+    "main": [
+      "net.fabricmc.fabric.impl.transfer.TransferApiImpl"
+    ]
+  },
   "mixins": [
     "fabric-transfer-api-v1.mixins.json"
   ],

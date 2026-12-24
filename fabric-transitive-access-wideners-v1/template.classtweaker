@@ -4,14 +4,14 @@ transitive-accessible	method	net/minecraft/world/inventory/MenuType	<init>	(Lnet
 
 # Registering custom screen handler type -> screen mappings
 transitive-accessible	class	net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
-transitive-accessible	method	net/minecraft/client/gui/screens/MenuScreens	register	(Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)V
+transitive-accessible	method	net/minecraft/client/gui/screens/MenuScreens	register	(Lnet/minecraft/core/WritableRegistry;Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)V
 
 # Data contained in loot tables and pools
 transitive-accessible	field	net/minecraft/world/level/storage/loot/LootPool	entries	Ljava/util/List;
-transitive-accessible	field	net/minecraft/world/level/storage/loot/LootPool	conditions	Ljava/util/List;
-transitive-accessible	field	net/minecraft/world/level/storage/loot/LootPool	functions	Ljava/util/List;
-transitive-accessible	field	net/minecraft/world/level/storage/loot/LootPool	rolls	Lnet/minecraft/world/level/storage/loot/providers/number/NumberProvider;
-transitive-accessible	field	net/minecraft/world/level/storage/loot/LootPool	bonusRolls	Lnet/minecraft/world/level/storage/loot/providers/number/NumberProvider;
+transitive-accessible	field	net/minecraft/world/level/storage/loot/LootPool	condition	Ljava/util/Optional;
+transitive-accessible	field	net/minecraft/world/level/storage/loot/LootPool	modifier	Ljava/util/Optional;
+transitive-accessible	field	net/minecraft/world/level/storage/loot/LootPool	rolls	Lnet/minecraft/core/Holder;
+transitive-accessible	field	net/minecraft/world/level/storage/loot/LootPool	bonusRolls	Lnet/minecraft/core/Holder;
 
 # Registering custom entity spawn restrictions
 transitive-accessible	method	net/minecraft/world/entity/SpawnPlacements	register	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/SpawnPlacementType;Lnet/minecraft/world/level/levelgen/Heightmap$Types;Lnet/minecraft/world/entity/SpawnPlacements$SpawnPredicate;)V
@@ -34,18 +34,10 @@ transitive-accessible	field	net/minecraft/client/gui/GuiGraphicsExtractor	scisso
 transitive-accessible	class	net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack
 
 # Registering custom block entity renderers
-transitive-accessible	method	net/minecraft/client/renderer/blockentity/BlockEntityRenderers	register	(Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;)V
+transitive-accessible	method	net/minecraft/client/renderer/blockentity/BlockEntityRenderers	register	(Lnet/minecraft/core/WritableRegistry;Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;)V
 
 # Registering custom entity renderers
-transitive-accessible	method	net/minecraft/client/renderer/entity/EntityRenderers	register	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/client/renderer/entity/EntityRendererProvider;)V
-
-# Adding custom item model types
-transitive-accessible	field	net/minecraft/client/renderer/item/ItemModels	ID_MAPPER	Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
-transitive-accessible	field	net/minecraft/client/color/item/ItemTintSources	ID_MAPPER	Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
-transitive-accessible	field	net/minecraft/client/renderer/item/properties/conditional/ConditionalItemModelProperties	ID_MAPPER	Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
-transitive-accessible	field	net/minecraft/client/renderer/item/properties/numeric/RangeSelectItemModelProperties	ID_MAPPER	Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
-transitive-accessible	field	net/minecraft/client/renderer/item/properties/select/SelectItemModelProperties	ID_MAPPER	Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
-transitive-accessible	field	net/minecraft/client/renderer/special/SpecialModelRenderers	ID_MAPPER	Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
+transitive-accessible	method	net/minecraft/client/renderer/entity/EntityRenderers	register	(Lnet/minecraft/core/Registry;Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/client/renderer/entity/EntityRendererProvider;)Lnet/minecraft/client/renderer/entity/EntityRendererProvider;
 
 # Creating custom sensor types
 transitive-accessible	method	net/minecraft/world/entity/ai/sensing/SensorType	<init>	(Ljava/util/function/Supplier;)V
@@ -80,9 +72,6 @@ transitive-accessible	field	net/minecraft/world/SimpleContainer	items	Lnet/minec
 transitive-accessible	method	net/minecraft/sounds/SoundEvent	createFixedRangeEvent	(Lnet/minecraft/resources/Identifier;F)Lnet/minecraft/sounds/SoundEvent;
 transitive-accessible	method	net/minecraft/sounds/SoundEvent	createVariableRangeEvent	(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/sounds/SoundEvent;
 
-# Creating BlockStateProviderTypes
-transitive-accessible	method	net/minecraft/world/level/levelgen/feature/stateproviders/BlockStateProviderType	<init>	(Lcom/mojang/serialization/MapCodec;)V
-
 # Creating custom biomes
 transitive-accessible	method	net/minecraft/data/worldgen/biome/OverworldBiomes	calculateSkyColor	(F)I
 
@@ -96,7 +85,7 @@ transitive-accessible	method	net/minecraft/world/level/levelgen/feature/trunkpla
 transitive-accessible	method	net/minecraft/world/level/levelgen/feature/rootplacers/RootPlacerType	<init>	(Lcom/mojang/serialization/MapCodec;)V
 
 # Working with custom damage sources
-transitive-accessible	field	net/minecraft/world/damagesource/DamageSources	damageTypes	Lnet/minecraft/core/Registry;
+transitive-accessible	field	net/minecraft/world/damagesource/DamageSources	damageTypes	Lnet/minecraft/core/HolderGetter;
 transitive-accessible	method	net/minecraft/world/damagesource/DamageSources	source	(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/world/damagesource/DamageSource;
 transitive-accessible	method	net/minecraft/world/damagesource/DamageSources	source	(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/damagesource/DamageSource;
 transitive-accessible	method	net/minecraft/world/damagesource/DamageSources	source	(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/damagesource/DamageSource;
@@ -105,9 +94,9 @@ transitive-accessible	method	net/minecraft/world/damagesource/DamageSources	sour
 transitive-accessible	field	net/minecraft/client/Minecraft	missTime	I
 
 # Creating certain types of blocks
-transitive-accessible	method	net/minecraft/world/level/block/Blocks	logProperties	(Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/block/SoundType;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;
+transitive-accessible	method	net/minecraft/world/level/block/Blocks	logProperties	(Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;
 transitive-accessible	method	net/minecraft/world/level/block/Blocks	netherStemProperties	(Lnet/minecraft/world/level/material/MapColor;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;
-transitive-accessible	method	net/minecraft/world/level/block/Blocks	leavesProperties	(Lnet/minecraft/world/level/block/SoundType;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;
+transitive-accessible	method	net/minecraft/world/level/block/Blocks	leavesProperties	(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;
 transitive-accessible	method	net/minecraft/world/level/block/Blocks	buttonProperties	()Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;
 transitive-accessible	method	net/minecraft/world/level/block/Blocks	flowerPotProperties	()Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;
 
@@ -122,9 +111,6 @@ transitive-accessible	method	net/minecraft/world/level/block/Blocks	never	(Lnet/
 # Methods used in block registration
 transitive-accessible	method	net/minecraft/world/level/block/Blocks	register	(Lnet/minecraft/resources/ResourceKey;Ljava/util/function/Function;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/Block;
 transitive-accessible	method	net/minecraft/world/level/block/Blocks	register	(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/Block;
-
-# Debug HUD Entries
-transitive-accessible	method	net/minecraft/client/gui/components/debug/DebugScreenEntries	register	(Lnet/minecraft/resources/Identifier;Lnet/minecraft/client/gui/components/debug/DebugScreenEntry;)Lnet/minecraft/resources/Identifier;
 
 # Render Types
 transitive-accessible	method	net/minecraft/client/renderer/rendertype/RenderType	create	(Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;
@@ -145,5 +131,16 @@ transitive-accessible   method  net/minecraft/data/worldgen/biome/OverworldBiome
 transitive-accessible   method  net/minecraft/data/worldgen/biome/EndBiomes baseEndBiome (Lnet/minecraft/world/level/biome/BiomeGenerationSettings$Builder;)Lnet/minecraft/world/level/biome/Biome;
 
 transitive-accessible   method  net/minecraft/data/worldgen/biome/NetherBiomes baseBiome ()Lnet/minecraft/world/level/biome/Biome$BiomeBuilder;
+
+# Loot Functions
+transitive-accessible   method  net/minecraft/world/level/storage/loot/functions/SetComponentsFunction <init> (Ljava/util/Optional;Lnet/minecraft/core/component/DataComponentPatch;)V
+transitive-accessible   method  net/minecraft/world/level/storage/loot/functions/ModifyContainerContents <init> (Ljava/util/Optional;Lnet/minecraft/world/level/storage/loot/ContainerComponentManipulator;Lnet/minecraft/core/Holder;)V
+transitive-accessible   method  net/minecraft/world/level/storage/loot/functions/SetWrittenBookPagesFunction <init> (Ljava/util/Optional;Ljava/util/List;Lnet/minecraft/world/level/storage/loot/functions/ListOperation;)V
+transitive-accessible   method  net/minecraft/world/level/storage/loot/functions/SetItemFunction <init> (Ljava/util/Optional;Lnet/minecraft/core/Holder;)V
+transitive-accessible   method  net/minecraft/world/level/storage/loot/functions/SetFireworksFunction <init> (Ljava/util/Optional;Ljava/util/Optional;Ljava/util/Optional;)V
+transitive-accessible   method  net/minecraft/world/level/storage/loot/functions/ToggleTooltips <init> (Ljava/util/Optional;Ljava/util/Map;)V
+
+# PoiType registration
+transitive-accessible   method net/minecraft/world/entity/ai/village/poi/PoiTypes register (Lnet/minecraft/resources/ResourceKey;Ljava/util/Set;II)Lnet/minecraft/core/Holder;
 
 ### Generated access wideners below

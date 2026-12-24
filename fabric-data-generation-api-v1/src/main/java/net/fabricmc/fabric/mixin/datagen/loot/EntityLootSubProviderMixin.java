@@ -22,6 +22,7 @@ import net.minecraft.data.loot.EntityLootSubProvider;
 
 import net.fabricmc.fabric.api.datagen.v1.loot.FabricEntityLootSubProvider;
 
+// NeoForge only generates loot tables for vanilla entries in vanilla providers by default
 @Mixin(EntityLootSubProvider.class)
-public class EntityLootSubProviderMixin implements FabricEntityLootSubProvider {
+class EntityLootSubProviderMixin implements FabricEntityLootSubProvider {
 }

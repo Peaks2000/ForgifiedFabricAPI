@@ -37,7 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.fabricmc.fabric.api.event.player.PlayerPickItemEvents;
 
 @Mixin(ServerGamePacketListenerImpl.class)
-public abstract class ServerGamePacketListenerImplMixin {
+abstract class ServerGamePacketListenerImplMixin {
 	@Shadow
 	public ServerPlayer player;
 

@@ -20,8 +20,10 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -50,48 +52,30 @@ import net.fabricmc.fabric.api.util.EventResult;
 public final class EntitySleepEvents {
 	/**
 	 * An event that checks whether a player can start to sleep in a bed-like block.
-	 * This event only applies to sleeping using {@link Player#startSleepInBed(BlockPos)}.
+	 * This event only applies to sleeping using {@link Player#startSleepInBed(AbstractBedBlock, BlockState, BedRule, BlockPos)}.
 	 *
 	 * <p><b>Note:</b> Please use the more detailed event {@link #ALLOW_NEARBY_MONSTERS}
 	 * if it matches your use case! This helps with mod compatibility.
 	 *
 	 * <p>If this event returns a {@link net.minecraft.world.entity.player.Player.BedSleepingProblem}, it is used
-	 * as the return value of {@link Player#startSleepInBed(BlockPos)} and sleeping fails. A {@code null} return value
+	 * as the return value of {@link Player#startSleepInBed(AbstractBedBlock, BlockState, BedRule, BlockPos)} and sleeping fails. A {@code null} return value
 	 * means that the player will start sleeping.
 	 *
 	 * <p>When this event is called, all vanilla sleeping checks have already succeeded, i.e. this event
 	 * is used in addition to vanilla checks. The more detailed event {@link #ALLOW_NEARBY_MONSTERS}
 	 * is also checked before this event.
 	 */
-	public static final Event<AllowSleeping> ALLOW_SLEEPING = EventFactory.createArrayBacked(AllowSleeping.class, callbacks -> (player, sleepingPos) -> {
-		for (AllowSleeping callback : callbacks) {
-			Player.BedSleepingProblem reason = callback.allowSleep(player, sleepingPos);
-
-			if (reason != null) {
-				return reason;
-			}
-		}
-
-		return null;
-	});
+	public static final Event<AllowSleeping> ALLOW_SLEEPING = EventFactory.create(AllowSleeping.class, EventFactory.Behavior.FIRST_NON_NULL);
 
 	/**
 	 * An event that is called when an entity starts to sleep.
 	 */
-	public static final Event<StartSleeping> START_SLEEPING = EventFactory.createArrayBacked(StartSleeping.class, callbacks -> (entity, sleepingPos) -> {
-		for (StartSleeping callback : callbacks) {
-			callback.onStartSleeping(entity, sleepingPos);
-		}
-	});
+	public static final Event<StartSleeping> START_SLEEPING = EventFactory.create(StartSleeping.class);
 
 	/**
 	 * An event that is called when an entity stops sleeping and wakes up.
 	 */
-	public static final Event<StopSleeping> STOP_SLEEPING = EventFactory.createArrayBacked(StopSleeping.class, callbacks -> (entity, sleepingPos) -> {
-		for (StopSleeping callback : callbacks) {
-			callback.onStopSleeping(entity, sleepingPos);
-		}
-	});
+	public static final Event<StopSleeping> STOP_SLEEPING = EventFactory.create(StopSleeping.class);
 
 	/**
 	 * An event that is called to check whether a block is valid for sleeping.
@@ -105,34 +89,14 @@ public final class EntitySleepEvents {
 	 *
 	 * @see LivingEntity#checkBedExists()
 	 */
-	public static final Event<AllowBed> ALLOW_BED = EventFactory.createArrayBacked(AllowBed.class, callbacks -> (entity, sleepingPos, state, vanillaResult) -> {
-		for (AllowBed callback : callbacks) {
-			EventResult result = callback.allowBed(entity, sleepingPos, state, vanillaResult);
-
-			if (result != EventResult.PASS) {
-				return result;
-			}
-		}
-
-		return EventResult.PASS;
-	});
+	public static final Event<AllowBed> ALLOW_BED = EventFactory.createArrayBacked(AllowBed.class, EventFactory.invokerUntil(AllowBed.class, EventResult.PASS, EventFactory.ExceptionHandling.PROPAGATE));
 
 	/**
 	 * An event that checks whether players can sleep when monsters are nearby.
 	 *
 	 * <p>This event can also be used to force a failing result, meaning it can do custom monster checks.
 	 */
-	public static final Event<AllowNearbyMonsters> ALLOW_NEARBY_MONSTERS = EventFactory.createArrayBacked(AllowNearbyMonsters.class, callbacks -> (player, sleepingPos, vanillaResult) -> {
-		for (AllowNearbyMonsters callback : callbacks) {
-			EventResult result = callback.allowNearbyMonsters(player, sleepingPos, vanillaResult);
-
-			if (result != EventResult.PASS) {
-				return result;
-			}
-		}
-
-		return EventResult.PASS;
-	});
+	public static final Event<AllowNearbyMonsters> ALLOW_NEARBY_MONSTERS = EventFactory.createArrayBacked(AllowNearbyMonsters.class, EventFactory.invokerUntil(AllowNearbyMonsters.class, EventResult.PASS, EventFactory.ExceptionHandling.PROPAGATE));
 
 	/**
 	 * An event that checks whether a sleeping player counts into skipping the current day and resetting the time to 0.
@@ -140,15 +104,7 @@ public final class EntitySleepEvents {
 	 * <p>When this event is called, all vanilla time resetting checks have already succeeded, i.e. this event
 	 * is used in addition to vanilla checks.
 	 */
-	public static final Event<AllowResettingTime> ALLOW_RESETTING_TIME = EventFactory.createArrayBacked(AllowResettingTime.class, callbacks -> player -> {
-		for (AllowResettingTime callback : callbacks) {
-			if (!callback.allowResettingTime(player)) {
-				return false;
-			}
-		}
-
-		return true;
-	});
+	public static final Event<AllowResettingTime> ALLOW_RESETTING_TIME = EventFactory.create(AllowResettingTime.class, EventFactory.Behavior.STOP_ON_FALSE);
 
 	/**
 	 * An event that can be used to provide the entity's sleep direction if missing.
@@ -157,28 +113,14 @@ public final class EntitySleepEvents {
 	 * If the block is not a {@link net.minecraft.world.level.block.BedBlock}, you need to provide the sleeping direction manually
 	 * with this event.
 	 */
-	public static final Event<ModifySleepingDirection> MODIFY_SLEEPING_DIRECTION = EventFactory.createArrayBacked(ModifySleepingDirection.class, callbacks -> (entity, sleepingPos, sleepingDirection) -> {
-		for (ModifySleepingDirection callback : callbacks) {
-			sleepingDirection = callback.modifySleepDirection(entity, sleepingPos, sleepingDirection);
-		}
-
-		return sleepingDirection;
-	});
+	public static final Event<ModifySleepingDirection> MODIFY_SLEEPING_DIRECTION = EventFactory.create(ModifySleepingDirection.class, EventFactory.Behavior.CHAIN);
 
 	/**
 	 * An event that checks whether a player's spawn can be set when sleeping.
 	 *
 	 * <p>Vanilla always allows this operation.
 	 */
-	public static final Event<AllowSettingSpawn> ALLOW_SETTING_SPAWN = EventFactory.createArrayBacked(AllowSettingSpawn.class, callbacks -> (player, sleepingPos) -> {
-		for (AllowSettingSpawn callback : callbacks) {
-			if (!callback.allowSettingSpawn(player, sleepingPos)) {
-				return false;
-			}
-		}
-
-		return true;
-	});
+	public static final Event<AllowSettingSpawn> ALLOW_SETTING_SPAWN = EventFactory.create(AllowSettingSpawn.class, EventFactory.Behavior.STOP_ON_FALSE);
 
 	/**
 	 * An event that sets the occupation state of a bed.
@@ -186,15 +128,7 @@ public final class EntitySleepEvents {
 	 * <p>Note that this is <b>not</b> needed for blocks using {@link net.minecraft.world.level.block.BedBlock},
 	 * which are handled automatically.
 	 */
-	public static final Event<SetBedOccupationState> SET_BED_OCCUPATION_STATE = EventFactory.createArrayBacked(SetBedOccupationState.class, callbacks -> (entity, sleepingPos, bedState, occupied) -> {
-		for (SetBedOccupationState callback : callbacks) {
-			if (callback.setBedOccupationState(entity, sleepingPos, bedState, occupied)) {
-				return true;
-			}
-		}
-
-		return false;
-	});
+	public static final Event<SetBedOccupationState> SET_BED_OCCUPATION_STATE = EventFactory.create(SetBedOccupationState.class, EventFactory.Behavior.STOP_ON_TRUE);
 
 	/**
 	 * An event that can be used to provide the entity's wake-up position if missing.
@@ -203,13 +137,7 @@ public final class EntitySleepEvents {
 	 * If the block is not a {@link net.minecraft.world.level.block.BedBlock}, you need to provide the wake-up position manually
 	 * with this event.
 	 */
-	public static final Event<ModifyWakeUpPosition> MODIFY_WAKE_UP_POSITION = EventFactory.createArrayBacked(ModifyWakeUpPosition.class, callbacks -> (entity, sleepingPos, bedState, wakeUpPos) -> {
-		for (ModifyWakeUpPosition callback : callbacks) {
-			wakeUpPos = callback.modifyWakeUpPosition(entity, sleepingPos, bedState, wakeUpPos);
-		}
-
-		return wakeUpPos;
-	});
+	public static final Event<ModifyWakeUpPosition> MODIFY_WAKE_UP_POSITION = EventFactory.create(ModifyWakeUpPosition.class, EventFactory.Behavior.CHAIN);
 
 	@FunctionalInterface
 	public interface AllowSleeping {
@@ -219,7 +147,7 @@ public final class EntitySleepEvents {
 		 * @param player      the sleeping player
 		 * @param sleepingPos the future {@linkplain LivingEntity#getSleepingPos() sleeping position} of the entity
 		 * @return {@code null} if the player can sleep, or a failure reason if they cannot
-		 * @see Player#startSleepInBed(BlockPos)
+		 * @see Player#startSleepInBed(AbstractBedBlock, BlockState, BedRule, BlockPos)
 		 */
 		Player.@Nullable BedSleepingProblem allowSleep(Player player, BlockPos sleepingPos);
 	}

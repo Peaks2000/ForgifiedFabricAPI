@@ -36,7 +36,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.level.block.Blocks;
 
@@ -61,14 +61,6 @@ public class ClientGameTestTest implements FabricClientGameTest {
 			assertThrows(() -> context.assertScreenshotContains("doesnt_exist"));
 		}
 
-		{
-			testScreenSize(context, MainTarget.DEFAULT_WIDTH, MainTarget.DEFAULT_HEIGHT);
-			context.getInput().resizeWindow(1000, 500);
-			context.waitTick();
-			testScreenSize(context, 1000, 500);
-			context.getInput().resizeWindow(MainTarget.DEFAULT_WIDTH, MainTarget.DEFAULT_HEIGHT);
-		}
-
 		TestWorldSave spWorldSave;
 		try (TestSingleplayerContext singleplayer = context.worldBuilder()
 				.adjustSettings(creator -> creator.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE)).create()) {
@@ -78,6 +70,14 @@ public class ClientGameTestTest implements FabricClientGameTest {
 				setDebugOverlay(context, true);
 				singleplayer.getConnection().waitForChunksRender();
 				context.takeScreenshot("in_game_overworld");
+			}
+
+			{
+				testScreenSize(context, MainTarget.DEFAULT_WIDTH, MainTarget.DEFAULT_HEIGHT);
+				context.getInput().resizeWindow(1000, 500);
+				context.waitTick();
+				testScreenSize(context, 1000, 500);
+				context.getInput().resizeWindow(MainTarget.DEFAULT_WIDTH, MainTarget.DEFAULT_HEIGHT);
 			}
 
 			{
@@ -140,7 +140,7 @@ public class ClientGameTestTest implements FabricClientGameTest {
 
 				singleplayer.getServer().runOnServer(_ -> serverCow.snapTo(clientCow.position().add(2, 0, 0)));
 				singleplayer.getConnection().waitForClientboundEntityUpdates(EntityTypes.COW);
-				context.waitTicks(InterpolationHandler.DEFAULT_INTERPOLATION_STEPS); // allow the cow to interpolate to the right position
+				context.waitTicks(LinearInterpolationHandler.DEFAULT_INTERPOLATION_STEPS); // allow the cow to interpolate to the right position
 				context.runOnClient(_ -> {
 					if (clientCow.position().distanceToSqr(serverCow.position()) >= 1e-7) {
 						throw new AssertionError("Expected cow to move to server position");
@@ -160,6 +160,10 @@ public class ClientGameTestTest implements FabricClientGameTest {
 		try (TestSingleplayerContext singleplayer = spWorldSave.open()) {
 			singleplayer.getConnection().waitForChunksRender();
 			context.takeScreenshot("in_game_overworld_2");
+
+			// Closing during a tick sprint must not deadlock
+			singleplayer.getServer().runCommand("tick sprint 1d");
+			context.waitTick();
 		}
 
 		try (TestDedicatedServerContext server = context.worldBuilder().createServer()) {
@@ -198,12 +202,12 @@ public class ClientGameTestTest implements FabricClientGameTest {
 
 	private static void testScreenSize(ClientGameTestContext context, int expectedWidth, int expectedHeight) {
 		context.runOnClient(client -> {
-			if (client.getWindow().getScreenWidth() != expectedWidth || client.getWindow().getScreenHeight() != expectedHeight) {
-				throw new AssertionError("Expected window size to be (%d, %d) but was (%d, %d)".formatted(expectedWidth, expectedHeight, client.getWindow().getScreenWidth(), client.getWindow().getScreenHeight()));
-			}
-
 			if (client.getWindow().getWidth() != expectedWidth || client.getWindow().getHeight() != expectedHeight) {
 				throw new AssertionError("Expected framebuffer size to be (%d, %d) but was (%d, %d)".formatted(expectedWidth, expectedHeight, client.getWindow().getWidth(), client.getWindow().getHeight()));
+			}
+
+			if (client.getWindow().getScreenWidth() != expectedWidth || client.getWindow().getScreenHeight() != expectedHeight) {
+				throw new AssertionError("Expected window size to be (%d, %d) but was (%d, %d)".formatted(expectedWidth, expectedHeight, client.getWindow().getScreenWidth(), client.getWindow().getScreenHeight()));
 			}
 		});
 

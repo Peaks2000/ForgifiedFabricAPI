@@ -16,13 +16,13 @@ public class ScreenEventHooks {
 	@SubscribeEvent
 	public static void beforeScreenDraw(ScreenEvent.Render.Pre event) {
 		Screen screen = event.getScreen();
-		ScreenEvents.beforeExtract(screen).invoker().beforeExtract(screen, event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
+		ScreenEvents.beforeExtract(screen).invoker().beforeExtract(screen, event.getGuiGraphics());
 	}
 
 	@SubscribeEvent
 	public static void afterScreenDraw(ScreenEvent.Render.Post event) {
 		Screen screen = event.getScreen();
-		ScreenEvents.afterExtract(screen).invoker().afterExtract(screen, event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
+		ScreenEvents.afterExtract(screen).invoker().afterExtract(screen, event.getGuiGraphics());
 	}
 
 	@SubscribeEvent

@@ -33,8 +33,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.fabricmc.fabric.api.block.v1.FluidFlowEvents;
 
 @Mixin(LiquidBlock.class)
-public abstract class LiquidBlockMixin extends Block {
-	public LiquidBlockMixin(BlockBehaviour.Properties properties) {
+abstract class LiquidBlockMixin extends Block {
+	LiquidBlockMixin(BlockBehaviour.Properties properties) {
 		super(properties);
 	}
 
@@ -45,7 +45,7 @@ public abstract class LiquidBlockMixin extends Block {
 		}
 	}
 
-	@WrapOperation(method = "neighborChanged", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/fluids/FluidInteractionRegistry;canInteract(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z"))
+	@WrapOperation(method = {"onPlace", "neighborChanged"}, at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/fluids/FluidInteractionRegistry;canInteract(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z"))
 	private boolean canInteract(Level level, BlockPos pos, Operation<Boolean> original) {
 		if (!FluidFlowEvents.ALLOW.invoker().allowFlow(level.getFluidState(pos), level, pos)) {
 			return true;

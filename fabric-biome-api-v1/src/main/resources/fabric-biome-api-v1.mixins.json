@@ -6,7 +6,7 @@
     "BiomeSourceMixin",
     "ClimateSamplerMixin",
     "NetherBiomePresetMixin",
-    "NoiseChunkMixin",
+    "NoiseBasedChunkGeneratorMixin",
     "RandomStateMixin",
     "TheEndBiomeSourceMixin"
   ],

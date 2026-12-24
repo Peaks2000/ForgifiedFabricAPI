@@ -3,8 +3,11 @@
   "package": "net.fabricmc.fabric.mixin.client.keymapping",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "KeyMappingAccessor",
-    "KeyMappingCategoryMixin"
+    "KeyMappingCategoryMixin",
+    "KeyMappingMixin",
+    "KeyboardHandlerMixin",
+    "MouseHandlerMixin",
+    "ToggleKeyMappingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

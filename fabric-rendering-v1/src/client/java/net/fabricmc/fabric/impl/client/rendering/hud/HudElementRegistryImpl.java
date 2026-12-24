@@ -26,11 +26,10 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.GuiLayer;
-import net.neoforged.neoforge.client.gui.GuiLayerManager;
-import net.neoforged.neoforge.client.gui.GuiLayerManager.NamedLayer;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+import net.neoforged.neoforge.client.gui.HudLayerManager;
+import net.neoforged.neoforge.client.gui.HudLayerManager.NamedLayer;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jetbrains.annotations.VisibleForTesting;
 
@@ -41,7 +40,7 @@ import net.minecraft.resources.Identifier;
 
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.fabricmc.fabric.mixin.client.rendering.GuiLayerManagerAccessor;
+import net.fabricmc.fabric.mixin.client.rendering.HudLayerManagerAccessor;
 import net.fabricmc.fabric.mixin.client.rendering.HudAccessor;
 
 public class HudElementRegistryImpl {
@@ -49,8 +48,6 @@ public class HudElementRegistryImpl {
 	static final List<Identifier> VANILLA_ELEMENT_IDS = List.of(
 			VanillaHudElements.MISC_OVERLAYS,
 			VanillaHudElements.CROSSHAIR,
-			VanillaHudElements.SPECTATOR_MENU,
-			VanillaHudElements.HOTBAR,
 			VanillaHudElements.ARMOR_BAR,
 			VanillaHudElements.HEALTH_BAR,
 			VanillaHudElements.FOOD_BAR,
@@ -58,6 +55,9 @@ public class HudElementRegistryImpl {
 			VanillaHudElements.MOUNT_HEALTH,
 			VanillaHudElements.INFO_BAR,
 			VanillaHudElements.EXPERIENCE_LEVEL,
+			VanillaHudElements.INFO_BAR_FOREGROUND,
+			VanillaHudElements.SPECTATOR_MENU,
+			VanillaHudElements.HOTBAR,
 			VanillaHudElements.HELD_ITEM_TOOLTIP,
 			VanillaHudElements.SPECTATOR_TOOLTIP,
 			VanillaHudElements.MOB_EFFECTS,
@@ -84,20 +84,20 @@ public class HudElementRegistryImpl {
 	
 	private static final Map<Identifier, Identifier> FABRIC_TO_NEO_IDS = buildVanillaIDTranslations();
 	private static boolean registered;
-	private static List<Consumer<RegisterGuiLayersEvent>> LATE_CALLS = new ArrayList<>();
+	private static List<Consumer<RegisterHudLayersEvent>> LATE_CALLS = new ArrayList<>();
 
-	public static void register(RegisterGuiLayersEvent event) {
+	public static void register(RegisterHudLayersEvent event) {
 		LATE_CALLS.forEach(c -> c.accept(event));
 		LATE_CALLS = List.of(); // Make immutable
 		registered = true;
 	}
 	
-	private static void addLateLayer(Consumer<RegisterGuiLayersEvent> consumer) {
+	private static void addLateLayer(Consumer<RegisterHudLayersEvent> consumer) {
 		if (registered) {
-			GuiLayerManager manager = ((HudAccessor) Minecraft.getInstance().gui.hud).fabric$getLayerManager();
-			List<NamedLayer> layers = ((GuiLayerManagerAccessor) manager).getLayers();
+			HudLayerManager manager = ((HudAccessor) Minecraft.getInstance().gui.hud).fabric$getLayerManager();
+			List<NamedLayer> layers = ((HudLayerManagerAccessor) manager).getLayers();
 
-			RegisterGuiLayersEvent event = new RegisterGuiLayersEvent(layers);
+			RegisterHudLayersEvent event = new RegisterHudLayersEvent(layers);
 			consumer.accept(event);
 		} else {
 			LATE_CALLS.add(consumer);
@@ -108,16 +108,26 @@ public class HudElementRegistryImpl {
 		return ROOT_ELEMENTS.get(id);
 	}
 
+	public static void update(DeltaTracker deltaTracker) {
+		visitLayers((layer, _) -> {
+			if (!layer.isRemoved()) {
+				layer.element(_ -> { }).update(deltaTracker);
+			}
+
+			return false;
+		});
+	}
+
 	public static void addFirst(Identifier id, HudElement element) {
 		validateUnique(id);
 		FIRST.layers().addFirst(HudLayer.ofElement(id, element));
-		addLateLayer(e -> e.registerBelowAll(translate(id), asGuiLayer(element)));
+		addLateLayer(e -> e.registerBelowAll(translate(id), asHudLayer(element)));
 	}
 
 	public static void addLast(Identifier id, HudElement element) {
 		validateUnique(id);
 		LAST.layers().addLast(HudLayer.ofElement(id, element));
-		addLateLayer(e -> e.registerAboveAll(translate(id), asGuiLayer(element)));
+		addLateLayer(e -> e.registerAboveAll(translate(id), asHudLayer(element)));
 	}
 
 	public static void attachElementBefore(Identifier beforeThis, Identifier id, HudElement element) {
@@ -134,7 +144,7 @@ public class HudElementRegistryImpl {
 			throw new IllegalArgumentException("Layer with identifier " + beforeThis + " not found");
 		}
 
-		addLateLayer(e -> e.registerBelow(translate(beforeThis), translate(id), asGuiLayer(element)));
+		addLateLayer(e -> e.registerBelow(translate(beforeThis), translate(id), asHudLayer(element)));
 	}
 
 	public static void attachElementAfter(Identifier afterThis, Identifier id, HudElement element) {
@@ -149,7 +159,7 @@ public class HudElementRegistryImpl {
 			throw new IllegalArgumentException("Layer with identifier " + afterThis + " not found");
 		}
 
-		addLateLayer(e -> e.registerAbove(translate(afterThis), translate(id), asGuiLayer(element)));
+		addLateLayer(e -> e.registerAbove(translate(afterThis), translate(id), asHudLayer(element)));
 	}
 
 	public static void removeElement(Identifier identifier) {
@@ -162,7 +172,7 @@ public class HudElementRegistryImpl {
 			throw new IllegalArgumentException("Layer with identifier " + identifier + " not found");
 		}
 
-		addLateLayer(e -> e.wrapLayer(translate(identifier), l -> (g, d) -> {
+		addLateLayer(e -> e.wrapLayer(translate(identifier), l -> g -> {
 		}));
 	}
 
@@ -176,7 +186,7 @@ public class HudElementRegistryImpl {
 			throw new IllegalArgumentException("Layer with identifier " + identifier + " not found");
 		}
 
-		addLateLayer(e -> e.wrapLayer(translate(identifier), l -> asGuiLayer(replacer.apply(asHudElement(l)))));
+		addLateLayer(e -> e.wrapLayer(translate(identifier), l -> asHudLayer(replacer.apply(asHudElement(l)))));
 	}
 
 	@VisibleForTesting
@@ -253,20 +263,20 @@ public class HudElementRegistryImpl {
 			layers().add(HudLayer.ofVanilla(id));
 		}
 
-		public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, HudElement vanillaElement) {
+		public void extractRenderState(GuiGraphicsExtractor graphics, HudElement vanillaElement) {
 			for (HudLayer layer : layers) {
 				if (!layer.isRemoved()) {
-					layer.element(vanillaElement).extractRenderState(graphics, deltaTracker);
+					layer.element(vanillaElement).extractRenderState(graphics);
 				}
 			}
 		}
 	}
 
-	private static GuiLayer asGuiLayer(HudElement element) {
+	private static net.neoforged.neoforge.client.gui.HudLayer asHudLayer(HudElement element) {
 		return element::extractRenderState;
 	}
 
-	private static HudElement asHudElement(GuiLayer layer) {
+	private static HudElement asHudElement(net.neoforged.neoforge.client.gui.HudLayer layer) {
 		return layer::render;
 	}
 	
@@ -277,29 +287,29 @@ public class HudElementRegistryImpl {
 	private static Map<Identifier, Identifier> buildVanillaIDTranslations() {
 		Map<Identifier, Identifier> map = new HashMap<>();
 		
-		map.put(VanillaHudElements.MISC_OVERLAYS, VanillaGuiLayers.CAMERA_OVERLAYS);
-		map.put(VanillaHudElements.CROSSHAIR, VanillaGuiLayers.CROSSHAIR);
-		map.put(VanillaHudElements.SPECTATOR_MENU, VanillaGuiLayers.HOTBAR);
-		map.put(VanillaHudElements.HOTBAR, VanillaGuiLayers.HOTBAR);
-		map.put(VanillaHudElements.ARMOR_BAR, VanillaGuiLayers.ARMOR_LEVEL);
-		map.put(VanillaHudElements.HEALTH_BAR, VanillaGuiLayers.PLAYER_HEALTH);
-		map.put(VanillaHudElements.FOOD_BAR, VanillaGuiLayers.FOOD_LEVEL);
-		map.put(VanillaHudElements.AIR_BAR, VanillaGuiLayers.AIR_LEVEL);
-		map.put(VanillaHudElements.MOUNT_HEALTH, VanillaGuiLayers.VEHICLE_HEALTH);
-		map.put(VanillaHudElements.INFO_BAR, VanillaGuiLayers.CONTEXTUAL_INFO_BAR);
-		map.put(VanillaHudElements.EXPERIENCE_LEVEL, VanillaGuiLayers.EXPERIENCE_LEVEL);
-		map.put(VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaGuiLayers.SELECTED_ITEM_NAME);
-		map.put(VanillaHudElements.SPECTATOR_TOOLTIP, VanillaGuiLayers.SPECTATOR_TOOLTIP);
-		map.put(VanillaHudElements.MOB_EFFECTS, VanillaGuiLayers.EFFECTS);
-		map.put(VanillaHudElements.BOSS_BAR, VanillaGuiLayers.BOSS_OVERLAY);
-		map.put(VanillaHudElements.SLEEP, VanillaGuiLayers.SLEEP_OVERLAY);
-		map.put(VanillaHudElements.DEMO_TIMER, VanillaGuiLayers.DEMO_OVERLAY);
-		map.put(VanillaHudElements.SCOREBOARD, VanillaGuiLayers.SCOREBOARD_SIDEBAR);
-		map.put(VanillaHudElements.OVERLAY_MESSAGE, VanillaGuiLayers.OVERLAY_MESSAGE);
-		map.put(VanillaHudElements.TITLE_AND_SUBTITLE, VanillaGuiLayers.TITLE);
-		map.put(VanillaHudElements.CHAT, VanillaGuiLayers.CHAT);
-		map.put(VanillaHudElements.PLAYER_LIST, VanillaGuiLayers.TAB_LIST);
-		map.put(VanillaHudElements.SUBTITLES, VanillaGuiLayers.SUBTITLE_OVERLAY);
+		map.put(VanillaHudElements.MISC_OVERLAYS, VanillaHudLayers.CAMERA_OVERLAYS);
+		map.put(VanillaHudElements.CROSSHAIR, VanillaHudLayers.CROSSHAIR);
+		map.put(VanillaHudElements.SPECTATOR_MENU, VanillaHudLayers.HOTBAR);
+		map.put(VanillaHudElements.HOTBAR, VanillaHudLayers.HOTBAR);
+		map.put(VanillaHudElements.ARMOR_BAR, VanillaHudLayers.ARMOR_LEVEL);
+		map.put(VanillaHudElements.HEALTH_BAR, VanillaHudLayers.PLAYER_HEALTH);
+		map.put(VanillaHudElements.FOOD_BAR, VanillaHudLayers.FOOD_LEVEL);
+		map.put(VanillaHudElements.AIR_BAR, VanillaHudLayers.AIR_LEVEL);
+		map.put(VanillaHudElements.MOUNT_HEALTH, VanillaHudLayers.VEHICLE_HEALTH);
+		map.put(VanillaHudElements.INFO_BAR, VanillaHudLayers.CONTEXTUAL_INFO_BAR);
+		map.put(VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudLayers.EXPERIENCE_LEVEL);
+		map.put(VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudLayers.SELECTED_ITEM_NAME);
+		map.put(VanillaHudElements.SPECTATOR_TOOLTIP, VanillaHudLayers.SPECTATOR_TOOLTIP);
+		map.put(VanillaHudElements.MOB_EFFECTS, VanillaHudLayers.EFFECTS);
+		map.put(VanillaHudElements.BOSS_BAR, VanillaHudLayers.BOSS_OVERLAY);
+		map.put(VanillaHudElements.SLEEP, VanillaHudLayers.SLEEP_OVERLAY);
+		map.put(VanillaHudElements.DEMO_TIMER, VanillaHudLayers.DEMO_OVERLAY);
+		map.put(VanillaHudElements.SCOREBOARD, VanillaHudLayers.SCOREBOARD_SIDEBAR);
+		map.put(VanillaHudElements.OVERLAY_MESSAGE, VanillaHudLayers.OVERLAY_MESSAGE);
+		map.put(VanillaHudElements.TITLE_AND_SUBTITLE, VanillaHudLayers.TITLE);
+		map.put(VanillaHudElements.CHAT, VanillaHudLayers.CHAT);
+		map.put(VanillaHudElements.PLAYER_LIST, VanillaHudLayers.TAB_LIST);
+		map.put(VanillaHudElements.SUBTITLES, VanillaHudLayers.SUBTITLE_OVERLAY);
 		
 		return map;
 	}

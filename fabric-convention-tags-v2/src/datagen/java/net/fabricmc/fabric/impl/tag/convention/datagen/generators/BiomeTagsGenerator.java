@@ -20,16 +20,13 @@ import java.util.concurrent.CompletableFuture;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
-import net.fabricmc.fabric.api.tag.convention.v2.TagUtil;
 
 public final class BiomeTagsGenerator extends FabricTagsProvider<Biome> {
 	public BiomeTagsGenerator(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
@@ -73,7 +70,8 @@ public final class BiomeTagsGenerator extends FabricTagsProvider<Biome> {
 				.addOptionalTag(BiomeTags.IS_SAVANNA);
 		builder(ConventionalBiomeTags.IS_ICY)
 				.add(Biomes.FROZEN_PEAKS)
-				.add(Biomes.ICE_SPIKES);
+				.add(Biomes.ICE_SPIKES)
+				.add(Biomes.ICE_CAVES);
 		builder(ConventionalBiomeTags.IS_AQUATIC_ICY)
 				.add(Biomes.FROZEN_RIVER)
 				.add(Biomes.DEEP_FROZEN_OCEAN)
@@ -131,7 +129,8 @@ public final class BiomeTagsGenerator extends FabricTagsProvider<Biome> {
 				.add(Biomes.LUSH_CAVES)
 				.add(Biomes.DRIPSTONE_CAVES)
 				.add(Biomes.SULFUR_CAVES)
-				.add(Biomes.DEEP_DARK);
+				.add(Biomes.DEEP_DARK)
+				.add(Biomes.ICE_CAVES);
 		builder(ConventionalBiomeTags.IS_VOID)
 				.add(Biomes.THE_VOID);
 		builder(ConventionalBiomeTags.IS_DEEP_OCEAN)
@@ -169,7 +168,8 @@ public final class BiomeTagsGenerator extends FabricTagsProvider<Biome> {
 				.add(Biomes.COLD_OCEAN)
 				.add(Biomes.FROZEN_OCEAN)
 				.add(Biomes.DEEP_COLD_OCEAN)
-				.add(Biomes.DEEP_FROZEN_OCEAN);
+				.add(Biomes.DEEP_FROZEN_OCEAN)
+				.add(Biomes.ICE_CAVES);
 		builder(ConventionalBiomeTags.IS_COLD_END)
 				.add(Biomes.THE_END)
 				.add(Biomes.SMALL_END_ISLANDS)
@@ -190,6 +190,7 @@ public final class BiomeTagsGenerator extends FabricTagsProvider<Biome> {
 				.add(Biomes.BIRCH_FOREST)
 				.add(Biomes.OLD_GROWTH_BIRCH_FOREST)
 				.add(Biomes.DARK_FOREST)
+				.add(Biomes.DAPPLED_FOREST)
 				.add(Biomes.PALE_GARDEN)
 				.add(Biomes.CHERRY_GROVE)
 				.add(Biomes.MEADOW)
@@ -330,6 +331,8 @@ public final class BiomeTagsGenerator extends FabricTagsProvider<Biome> {
 				.add(Biomes.WINDSWEPT_SAVANNA);
 		builder(ConventionalBiomeTags.PRIMARY_WOOD_TYPE_DARK_OAK)
 				.add(Biomes.DARK_FOREST);
+		tag(ConventionalBiomeTags.PRIMARY_WOOD_TYPE_POPLAR)
+				.add(Biomes.DAPPLED_FOREST);
 		builder(ConventionalBiomeTags.PRIMARY_WOOD_TYPE_MANGROVE)
 				.add(Biomes.MANGROVE_SWAMP);
 		builder(ConventionalBiomeTags.PRIMARY_WOOD_TYPE_CHERRY)
@@ -349,6 +352,7 @@ public final class BiomeTagsGenerator extends FabricTagsProvider<Biome> {
 				.addTag(ConventionalBiomeTags.PRIMARY_WOOD_TYPE_JUNGLE)
 				.addTag(ConventionalBiomeTags.PRIMARY_WOOD_TYPE_ACACIA)
 				.addTag(ConventionalBiomeTags.PRIMARY_WOOD_TYPE_DARK_OAK)
+				.addTag(ConventionalBiomeTags.PRIMARY_WOOD_TYPE_POPLAR)
 				.addTag(ConventionalBiomeTags.PRIMARY_WOOD_TYPE_MANGROVE)
 				.addTag(ConventionalBiomeTags.PRIMARY_WOOD_TYPE_CHERRY)
 				.addTag(ConventionalBiomeTags.PRIMARY_WOOD_TYPE_PALE_OAK)
@@ -365,6 +369,7 @@ public final class BiomeTagsGenerator extends FabricTagsProvider<Biome> {
 				.add(Biomes.BIRCH_FOREST)
 				.add(Biomes.OLD_GROWTH_BIRCH_FOREST)
 				.add(Biomes.DARK_FOREST)
+				.add(Biomes.DAPPLED_FOREST)
 				.add(Biomes.PALE_GARDEN)
 				.add(Biomes.WINDSWEPT_FOREST);
 		builder(ConventionalBiomeTags.IS_JUNGLE_TREE)
@@ -405,8 +410,7 @@ public final class BiomeTagsGenerator extends FabricTagsProvider<Biome> {
 				.add(Biomes.CHERRY_GROVE)
 				.addOptionalTag(ConventionalBiomeTags.IS_FLOWER_FOREST);
 		builder(ConventionalBiomeTags.IS_FLOWER_FOREST)
-				.add(Biomes.FLOWER_FOREST)
-				.addOptionalTag(TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(TagUtil.C_TAG_NAMESPACE, "flower_forests")));
+				.add(Biomes.FLOWER_FOREST);
 		builder(ConventionalBiomeTags.IS_OLD_GROWTH)
 				.add(Biomes.OLD_GROWTH_BIRCH_FOREST)
 				.add(Biomes.OLD_GROWTH_PINE_TAIGA)

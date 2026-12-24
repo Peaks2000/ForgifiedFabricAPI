@@ -54,13 +54,13 @@ import net.fabricmc.fabric.impl.client.indigo.renderer.mesh.MutableQuadViewImpl;
 import net.fabricmc.fabric.mixin.client.indigo.renderer.BlockModelLighterAccessor;
 
 public class AltModelBlockRendererImpl implements AltModelBlockRenderer, QuadTransform {
-	private final boolean ambientOcclusion;
-	private final boolean cull;
+	final boolean ambientOcclusion;
+	final boolean cull;
 	private final BlockColors blockColors;
 
 	private final Predicate<@Nullable Direction> cullTest = this::shouldCullFace;
-	private final AoCalculator aoCalc;
-	private final FlatLighter flatLighter;
+	final AoCalculator aoCalc;
+	final FlatLighter flatLighter;
 
 	private final RandomSource random = RandomSource.createThreadLocalInstance(0L);
 	private final BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
@@ -74,11 +74,11 @@ public class AltModelBlockRendererImpl implements AltModelBlockRenderer, QuadTra
 	private final List<@Nullable BlockTintSource> tintSources = new ObjectArrayList<>();
 	private final IntList computedTintValues = new IntArrayList();
 
-	private final Vector3f offset = new Vector3f();
-	private BlockAndTintGetter level;
-	private BlockPos pos;
-	private BlockState blockState;
-	private boolean defaultAo;
+	final Vector3f offset = new Vector3f();
+	BlockAndTintGetter level;
+	BlockPos pos;
+	BlockState blockState;
+	boolean defaultAo;
 
 	public AltModelBlockRendererImpl(boolean ambientOcclusion, boolean cull, BlockColors blockColors) {
 		this.ambientOcclusion = ambientOcclusion;
@@ -130,7 +130,7 @@ public class AltModelBlockRendererImpl implements AltModelBlockRenderer, QuadTra
 		return true;
 	}
 
-	private boolean shouldCullFace(final @Nullable Direction direction) {
+	boolean shouldCullFace(final @Nullable Direction direction) {
 		if (direction == null) {
 			return false;
 		}
@@ -175,7 +175,11 @@ public class AltModelBlockRendererImpl implements AltModelBlockRenderer, QuadTra
 				quad.minLightmap(flatLighter.light(level, blockState, pos, quad));
 			}
 
-			flatLighter.applyDirectionalBrightness(level.cardinalLighting(), quad, vanillaShade);
+			flatLighter.computeDirectionalBrightness(level.cardinalLighting(), quad, vanillaShade);
+
+			for (int i = 0; i < 4; i++) {
+				quad.color(i, ARGB.scaleRGB(quad.color(i), flatLighter.brightness[i]));
+			}
 		}
 	}
 
@@ -244,7 +248,7 @@ public class AltModelBlockRendererImpl implements AltModelBlockRenderer, QuadTra
 		}
 	}
 
-	private int getTintColor(final BlockAndTintGetter level, final BlockState state, final BlockPos pos, final int tintIndex) {
+	int getTintColor(final BlockAndTintGetter level, final BlockState state, final BlockPos pos, final int tintIndex) {
 		if (tintCacheIndex == tintIndex) {
 			return tintCacheValue;
 		} else {

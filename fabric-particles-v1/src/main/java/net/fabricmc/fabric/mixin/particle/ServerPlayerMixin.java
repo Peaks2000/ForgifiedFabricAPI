@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 @Mixin(ServerPlayer.class)
 abstract class ServerPlayerMixin {
 	@ModifyExpressionValue(method = "checkFallDamage", at = @At(value = "NEW", target = "(Lnet/minecraft/core/particles/ParticleType;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/core/particles/BlockParticleOption;"))
-	private BlockParticleOption modifyBlockStateParticleOption(BlockParticleOption original, double heightDifference, boolean onGround, BlockState state, BlockPos landedPosition) {
+	private BlockParticleOption modifyBlockStateParticleOption(BlockParticleOption original, boolean onGround, BlockState state, BlockPos landedPosition) {
 		return new BlockParticleOption(original.getType(), original.getState(), landedPosition);
 	}
 }

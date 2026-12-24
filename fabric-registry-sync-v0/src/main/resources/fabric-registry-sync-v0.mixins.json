@@ -5,8 +5,9 @@
   "mixins": [
     "BaseMappedRegistryAccessor",
     "BaseMappedRegistryMixin",
-    "DataPackRegistryEventNewRegistryAccessor",
     "MappedRegistryAccessor",
+    "MinecraftServerMixin",
+    "NewDatapackRegistryEventAccessor",
     "RegistryDataLoaderMixin",
     "RegistryManagerAccessor",
     "RegistryMixin"
@@ -16,5 +17,9 @@
   },
   "overwrites": {
     "requireAnnotations": true
-  }
+  },
+  "client": [
+    "client.BackupConfirmScreenAccessor",
+    "client.WorldOpenFlowsMixin"
+  ]
 }

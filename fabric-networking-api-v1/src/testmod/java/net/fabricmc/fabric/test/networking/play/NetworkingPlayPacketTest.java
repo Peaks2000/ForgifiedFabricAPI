@@ -16,9 +16,9 @@
 
 package net.fabricmc.fabric.test.networking.play;
 
-import static com.mojang.brigadier.arguments.StringArgumentType.string;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
+import static net.minecraft.commands.arguments.StringArgument.string;
 
 import java.util.Collection;
 import java.util.List;
@@ -26,9 +26,9 @@ import java.util.Objects;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -71,7 +71,7 @@ public final class NetworkingPlayPacketTest implements ModInitializer {
 
 		dispatcher.register(literal("networktestcommand")
 				.then(argument("stuff", string()).executes(ctx -> {
-					String stuff = StringArgumentType.getString(ctx, "stuff");
+					String stuff = StringArgument.getString(ctx, "stuff");
 					sendToTestChannel(ctx.getSource().getPlayer(), stuff);
 					return Command.SINGLE_SUCCESS;
 				}))
@@ -111,6 +111,11 @@ public final class NetworkingPlayPacketTest implements ModInitializer {
 		NetworkingTestmods.LOGGER.info("Hello from networking user!");
 
 		PayloadTypeRegistry.clientboundPlay().register(OverlayPacket.TYPE, OverlayPacket.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(CreativeOnlyPayload.TYPE, CreativeOnlyPayload.CODEC, PayloadTypeRegistry.Predicates.SERVERBOUND_HAS_INFINITE_MATERIALS);
+
+		ServerPlayNetworking.registerGlobalReceiver(CreativeOnlyPayload.TYPE, (payload, context) -> {
+			context.player().sendSystemMessage(Component.literal("Received creative only packet!"));
+		});
 
 		if (FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER) {
 			PayloadTypeRegistry.clientboundPlay().register(UnknownPayload.TYPE, UnknownPayload.CODEC);
@@ -156,6 +161,16 @@ public final class NetworkingPlayPacketTest implements ModInitializer {
 
 			ComponentSerialization.STREAM_CODEC.encode(buf, this.message);
 		}
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	public record CreativeOnlyPayload() implements CustomPacketPayload {
+		public static final CustomPacketPayload.Type<CreativeOnlyPayload> TYPE = new Type<>(NetworkingTestmods.id("creative_only"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, CreativeOnlyPayload> CODEC = StreamCodec.unit(new CreativeOnlyPayload());
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {

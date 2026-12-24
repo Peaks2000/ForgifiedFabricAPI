@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import net.minecraft.world.inventory.EnchantmentMenu;
 
 @Mixin(EnchantmentMenu.class)
-public class EnchantmentMenuMixin {
+class EnchantmentMenuMixin {
 	@ModifyArg(method = "lambda$slotsChanged$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getEnchantmentCost(Lnet/minecraft/util/RandomSource;IILnet/minecraft/world/item/ItemStack;)I"), index = 2)
 	private int clampEnchantingPower(int power) {
 		return Math.max(power, 0);

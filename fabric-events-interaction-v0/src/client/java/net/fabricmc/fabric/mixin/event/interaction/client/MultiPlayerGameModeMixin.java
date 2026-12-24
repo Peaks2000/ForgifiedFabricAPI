@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 
 @Mixin(MultiPlayerGameMode.class)
-public abstract class MultiPlayerGameModeMixin {
+abstract class MultiPlayerGameModeMixin {
 	@Shadow
 	@Final
 	private Minecraft minecraft;

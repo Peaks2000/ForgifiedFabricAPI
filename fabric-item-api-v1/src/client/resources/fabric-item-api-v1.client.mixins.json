@@ -3,6 +3,7 @@
   "package": "net.fabricmc.fabric.mixin.item.client",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "FirstPersonHandsAndItemsMixin",
     "IItemExtensionClientMixin"
   ],
   "injectors": {

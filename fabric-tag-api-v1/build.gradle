@@ -13,5 +13,6 @@ testDependencies(project, [
 	':fabric-convention-tags-v2',
 	':fabric-client-gametest-api-v1',
 	':fabric-lifecycle-events-v1',
+	':fabric-registry-sync-v0',
 	':fabric-resource-loader-v1',
 ])

@@ -35,12 +35,13 @@ import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContextProvider;
+import net.fabricmc.fabric.impl.networking.AbstractNetworkAddon;
 import net.fabricmc.fabric.impl.networking.PacketListenerExtensions;
 import net.fabricmc.fabric.impl.networking.server.ServerConfigurationNetworkAddon;
 import net.fabricmc.fabric.impl.networking.server.ServerPlayNetworkAddon;
 
 @Mixin(ServerCommonPacketListenerImpl.class)
-public abstract class ServerCommonPacketListenerImplMixin implements PacketListenerExtensions, PacketContextProvider {
+abstract class ServerCommonPacketListenerImplMixin implements PacketListenerExtensions, PacketContextProvider {
 	@Shadow
 	@Final
 	protected MinecraftServer server;
@@ -51,20 +52,12 @@ public abstract class ServerCommonPacketListenerImplMixin implements PacketListe
 
 	@Inject(method = "handleCustomPayload", at = @At("HEAD"), cancellable = true)
 	private void handleCustomPayloadReceivedAsync(ServerboundCustomPayloadPacket packet, CallbackInfo ci) {
-		final CustomPacketPayload payload = packet.payload();
+		if (!(getAddon() instanceof ServerConfigurationNetworkAddon addon)) {
+			return;
+		}
 
 		try {
-			boolean handled = false;
-
-			if (getAddon() instanceof ServerConfigurationNetworkAddon addon) {
-				handled = addon.handle(payload);
-			} else {
-				// Play should be handled in ServerGamePacketListenerImplMixin
-				// Disabled: Neo will take care of this
-//				throw new IllegalStateException("Unknown addon");
-			}
-
-			if (handled) {
+			if (addon.handle(packet.payload())) {
 				ci.cancel();
 			}
 		} catch (RunningOnDifferentThreadException e) {
@@ -88,5 +81,10 @@ public abstract class ServerCommonPacketListenerImplMixin implements PacketListe
 	@Override
 	public PacketContext getPacketContext() {
 		return this.connection.getPacketContext();
+	}
+
+	@Override
+	public AbstractNetworkAddon<?> getAddon() {
+		throw new UnsupportedOperationException("getAddon() must be implemented in the packet listener implementation");
 	}
 }

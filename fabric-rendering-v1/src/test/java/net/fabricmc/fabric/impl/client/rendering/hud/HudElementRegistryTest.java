@@ -18,6 +18,8 @@ package net.fabricmc.fabric.impl.client.rendering.hud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -158,8 +160,67 @@ public class HudElementRegistryTest {
 		assertOrder(List.of("layer1", "visited1", "layer2", "visited2", "layer3", "visited3"));
 	}
 
+	@Test
+	void updateActiveLayers() {
+		DeltaTracker deltaTracker = mock(DeltaTracker.class);
+		HudElement activeElement = mock(HudElement.class);
+		HudElement removedElement = mock(HudElement.class);
+		HudElementRegistry.addFirst(testIdentifier("active"), activeElement);
+		HudElementRegistry.addLast(testIdentifier("removed"), removedElement);
+		HudElementRegistry.removeElement(testIdentifier("removed"));
+
+		HudElementRegistryImpl.update(deltaTracker);
+
+		verify(activeElement).update(deltaTracker);
+		verify(removedElement, never()).update(deltaTracker);
+	}
+
+	@Test
+	void updateReplacementBeforeExtraction() {
+		DeltaTracker deltaTracker = mock(DeltaTracker.class);
+		HudElement original = mock(HudElement.class);
+		List<HudElement> replacements = new ArrayList<>();
+		HudElementRegistry.addLast(testIdentifier("replacement"), original);
+		HudElementRegistry.replaceElement(testIdentifier("replacement"), element -> {
+			HudElement replacement = new HudElement() {
+				private boolean updated;
+
+				@Override
+				public void update(DeltaTracker tracker) {
+					Assertions.assertSame(deltaTracker, tracker);
+					updated = true;
+				}
+
+				@Override
+				public void extractRenderState(GuiGraphicsExtractor graphics) {
+					Assertions.assertTrue(updated);
+					drawnLayers.add("updated");
+				}
+			};
+			replacements.add(replacement);
+			return replacement;
+		});
+
+		HudElementRegistryImpl.update(deltaTracker);
+		assertOrder(List.of("updated"));
+		assertEquals(1, replacements.size());
+		verify(original, never()).update(deltaTracker);
+	}
+
+	@Test
+	void cachedVanillaElementUsesCurrentExtraction() {
+		HudLayer layer = HudLayer.ofVanilla(VanillaHudElements.CHAT);
+		HudElement first = layer.element(testElement("first"));
+		first.extractRenderState(null);
+		HudElement second = layer.element(testElement("second"));
+		second.extractRenderState(null);
+
+		Assertions.assertSame(first, second);
+		assertEquals(List.of("first", "second"), drawnLayers);
+	}
+
 	private HudElement testElement(String name) {
-		return (graphics, deltaTracker) -> drawnLayers.add(name);
+		return graphics -> drawnLayers.add(name);
 	}
 
 	private Identifier testIdentifier(String name) {
@@ -168,7 +229,6 @@ public class HudElementRegistryTest {
 
 	private void assertOrder(List<String> expectedLayers) {
 		GuiGraphicsExtractor graphics = mock(GuiGraphicsExtractor.class);
-		DeltaTracker deltaTracker = mock(DeltaTracker.class);
 		Matrix3x2fStack matrixStack = mock(Matrix3x2fStack.class);
 
 		when(graphics.pose()).thenReturn(matrixStack);
@@ -178,7 +238,7 @@ public class HudElementRegistryTest {
 		for (Identifier id : HudElementRegistryImpl.VANILLA_ELEMENT_IDS) {
 			HudElementRegistryImpl.ROOT_ELEMENTS.get(id).extractRenderState(
 					graphics,
-					deltaTracker, (_, _) -> { });
+					_ -> { });
 		}
 
 		assertEquals(expectedLayers, drawnLayers);

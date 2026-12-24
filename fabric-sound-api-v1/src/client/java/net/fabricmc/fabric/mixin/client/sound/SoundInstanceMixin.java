@@ -27,12 +27,9 @@ import net.minecraft.client.sounds.SoundBufferLibrary;
 
 import net.fabricmc.fabric.api.client.sound.v1.FabricSoundInstance;
 
-import org.spongepowered.asm.mixin.Overwrite;
-
 @Mixin(SoundInstance.class)
-public interface SoundInstanceMixin extends FabricSoundInstance {
-	// Override the Neo method in SoundInstance
-	@Overwrite
+interface SoundInstanceMixin extends FabricSoundInstance {
+	// Override the method from SoundInstanceExtension
 	default CompletableFuture<AudioStream> getStream(SoundBufferLibrary soundBuffers, Sound sound, boolean looping) {
 		return getAudioStream(soundBuffers, sound.getPath(), looping);
 	}

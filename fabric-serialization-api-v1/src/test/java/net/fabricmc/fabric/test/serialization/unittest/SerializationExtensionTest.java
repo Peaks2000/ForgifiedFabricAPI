@@ -54,9 +54,9 @@ public class SerializationExtensionTest {
 
 		assertEquals(directWrite.buildResult(), defaultedWrite.buildResult(), () -> "Written NBT data is not equal!\n"
 				+ "Direct write:\n"
-				+ NbtUtils.prettyPrint(directWrite.buildResult(), true)
+				+ NbtUtils.toPrettyComponent(directWrite.buildResult()).getString()
 				+ "\nDefaulted write:\n"
-				+ NbtUtils.prettyPrint(defaultedWrite.buildResult(), true));
+				+ NbtUtils.toPrettyComponent(defaultedWrite.buildResult()).getString());
 	}
 
 	@Test
@@ -68,6 +68,24 @@ public class SerializationExtensionTest {
 		ValueInput defaultedRead = new DelegateValueInput(directRead);
 		readExampleData(directWrite.buildResult(), directRead, "Direct read");
 		readExampleData(directWrite.buildResult(), defaultedRead, "Defaulted read");
+	}
+
+	@Test
+	void testContainsInMissingChild() {
+		ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, HolderLookup.Provider.create(Stream.empty()), new CompoundTag());
+
+		assertFalse(input.childOrEmpty("mod_data").contains("version"));
+		assertFalse(new DelegateValueInput(input).childOrEmpty("mod_data").contains("version"));
+	}
+
+	@Test
+	void testContainsInEmptyChild() {
+		CompoundTag tag = new CompoundTag();
+		tag.put("mod_data", new CompoundTag());
+		ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, HolderLookup.Provider.create(Stream.empty()), tag);
+
+		assertFalse(input.childOrEmpty("mod_data").contains("version"));
+		assertFalse(new DelegateValueInput(input).childOrEmpty("mod_data").contains("version"));
 	}
 
 	private void writeExampleData(ValueOutput output) {

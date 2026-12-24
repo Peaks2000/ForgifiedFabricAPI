@@ -29,7 +29,7 @@ import net.fabricmc.fabric.impl.recipe.ingredient.compat.FabricICustomIngredient
 import net.fabricmc.fabric.impl.recipe.ingredient.compat.NeoCustomIngredientWrapper;
 
 @Mixin(Ingredient.class)
-public class IngredientMixin implements FabricIngredient {
+class IngredientMixin implements FabricIngredient {
 	@Nullable
 	@Shadow
 	private ICustomIngredient customIngredient;

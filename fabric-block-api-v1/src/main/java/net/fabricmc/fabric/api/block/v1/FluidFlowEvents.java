@@ -27,15 +27,7 @@ import net.fabricmc.fabric.api.event.EventFactory;
  * Holds events related to flowing fluids.
  */
 public final class FluidFlowEvents {
-	public static final Event<Allow> ALLOW = EventFactory.createArrayBacked(Allow.class, fluidFlowInteractionEvents -> (fluid, level, fluidPosition) -> {
-		for (Allow event : fluidFlowInteractionEvents) {
-			if (!event.allowFlow(fluid, level, fluidPosition)) {
-				return false;
-			}
-		}
-
-		return true;
-	});
+	public static final Event<Allow> ALLOW = EventFactory.create(Allow.class, EventFactory.Behavior.STOP_ON_FALSE);
 
 	/**
 	 * Callback for when any fluid tries to flow or has a neighbor update.
@@ -48,7 +40,7 @@ public final class FluidFlowEvents {
 	 * <pre>{@code
 	 * FluidFlowEvents.ALLOW.register((fluid, level, fluidPosition) -> {
 	 *     // For example, check if this is a specific fluid
-	 *     if (!fluid.is(Tags.MY_FLUID)) return true;
+	 *     if (!fluid.is(MyFluids.MY_FLUID)) return true;
 	 *
 	 *     // For example, check if the block below matches some tag
 	 *     if (!level.getBlockState(fluidPosition.below()).is(Tags.MY_BLOCK)) return true;

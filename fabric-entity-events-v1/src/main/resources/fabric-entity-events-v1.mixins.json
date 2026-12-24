@@ -14,8 +14,7 @@
     "ServerPlayerMixin",
     "effect.BuildContextsAccessor",
     "effect.CommandQueueEntryMixin",
-    "effect.ContextChainAccessor",
-    "effect.ContextChainMixin",
+    "effect.ExecuteCommandMixin",
     "effect.LivingEntityMixin",
     "effect.MobEffectMixin",
     "elytra.LivingEntityMixin"

@@ -16,9 +16,11 @@
 
 package net.fabricmc.fabric.impl.biome.modification;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -27,8 +29,8 @@ import java.util.function.Predicate;
 import com.mojang.serialization.MapCodec;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.TestOnly;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,6 +43,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.fabricmc.fabric.api.biome.v1.BiomeModificationContext;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
+import net.fabricmc.fabric.api.biome.v1.data.BiomeModifiers;
 
 public class BiomeModificationImpl {
 	private static final Logger LOGGER = LoggerFactory.getLogger(BiomeModificationImpl.class);
@@ -50,8 +53,8 @@ public class BiomeModificationImpl {
 	public static final BiomeModificationImpl INSTANCE = new BiomeModificationImpl();
 
 	private final List<ModifierRecord> modifiers = new ArrayList<>();
-
-	private boolean modifiersUnsorted = true;
+	private @Nullable WeakReference<RegistryAccess> worldRegistries;
+	private List<ModifierRecord> worldModifiers = List.of();
 
 	private BiomeModificationImpl() {
 	}
@@ -61,7 +64,6 @@ public class BiomeModificationImpl {
 		Objects.requireNonNull(modifier);
 
 		modifiers.add(new ModifierRecord(phase, id, selector, modifier));
-		modifiersUnsorted = true;
 	}
 
 	public void addModifier(Identifier id, ModificationPhase phase, Predicate<BiomeSelectionContext> selector, Consumer<BiomeModificationContext> modifier) {
@@ -69,15 +71,12 @@ public class BiomeModificationImpl {
 		Objects.requireNonNull(modifier);
 
 		modifiers.add(new ModifierRecord(phase, id, selector, modifier));
-		modifiersUnsorted = true;
 	}
 
 	/**
 	 * This is currently not publicly exposed but likely useful for modpack support mods.
 	 */
 	void changeOrder(Identifier id, int order) {
-		modifiersUnsorted = true;
-
 		for (ModifierRecord modifierRecord : modifiers) {
 			if (id.equals(modifierRecord.id)) {
 				modifierRecord.setOrder(order);
@@ -88,28 +87,38 @@ public class BiomeModificationImpl {
 	@TestOnly
 	void clearModifiers() {
 		modifiers.clear();
-		modifiersUnsorted = true;
 	}
 
-	public List<ModifierRecord> getSortedModifiers() {
-		if (modifiersUnsorted) {
-			// Resort modifiers
-			modifiers.sort(MODIFIER_ORDER_COMPARATOR);
-			modifiersUnsorted = false;
+	private List<ModifierRecord> getSortedModifiers(RegistryAccess registries) {
+		List<ModifierRecord> combinedModifiers = new ArrayList<>(modifiers);
+
+		for (Map.Entry<ResourceKey<net.fabricmc.fabric.api.biome.v1.data.BiomeModifier>, net.fabricmc.fabric.api.biome.v1.data.BiomeModifier> entry : registries.lookupOrThrow(BiomeModifiers.REGISTRY_KEY).entrySet()) {
+			net.fabricmc.fabric.api.biome.v1.data.BiomeModifier modifier = entry.getValue();
+			combinedModifiers.add(new ModifierRecord(modifier.getPhase(), entry.getKey().identifier(), modifier::matches, modifier::modify));
 		}
 
-		return modifiers;
+		combinedModifiers.sort(MODIFIER_ORDER_COMPARATOR);
+		return combinedModifiers;
 	}
 
-	public record FabricBiomeModifier(List<ModifierRecord> modifiers) implements BiomeModifier {
+	// NeoForge applies modifiers once per biome and phase
+	private List<ModifierRecord> getModifiersForWorld(RegistryAccess registries) {
+		if (this.worldRegistries == null || this.worldRegistries.get() != registries) {
+			this.worldModifiers = getSortedModifiers(registries);
+			this.worldRegistries = new WeakReference<>(registries);
+		}
+
+		return this.worldModifiers;
+	}
+
+	public record FabricBiomeModifier() implements BiomeModifier {
 		@Override
-		public void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
-			RegistryAccess.Frozen registryAccess = ServerLifecycleHooks.getCurrentServer().registryAccess();
+		public void modify(RegistryAccess registryAccess, Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
 			ResourceKey<Biome> key = biome.unwrapKey().orElseThrow();
-			Biome biomeValue = biome.value();
 			BiomeSelectionContext selectionContext = new BiomeSelectionContextImpl(registryAccess, key, biome);
-			BiomeModificationContextImpl modificationContext = new BiomeModificationContextImpl(registryAccess, biomeValue, builder);
-			for (ModifierRecord modifier : this.modifiers) {
+			BiomeModificationContextImpl modificationContext = new BiomeModificationContextImpl(registryAccess, builder);
+
+			for (ModifierRecord modifier : INSTANCE.getModifiersForWorld(registryAccess)) {
 				if (isInPhase(phase, modifier.phase) && modifier.selector.test(selectionContext)) {
 					LOGGER.trace("Applying modifier {} to {}", modifier, key);
 					modifier.apply(selectionContext, modificationContext);

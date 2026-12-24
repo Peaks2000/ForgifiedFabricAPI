@@ -18,6 +18,8 @@ package net.fabricmc.fabric.impl.networking;
 
 import java.util.List;
 
+import io.netty.handler.codec.DecoderException;
+
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 

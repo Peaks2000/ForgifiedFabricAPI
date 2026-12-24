@@ -19,14 +19,31 @@ package net.fabricmc.fabric.mixin.menu;
 import net.neoforged.neoforge.common.extensions.IMenuProviderExtension;
 import org.spongepowered.asm.mixin.Mixin;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.fabricmc.fabric.api.menu.v1.FabricMenuProvider;
 
 @Mixin(MenuProvider.class)
-public interface MenuProviderMixin extends IMenuProviderExtension, FabricMenuProvider {
+interface MenuProviderMixin extends IMenuProviderExtension, FabricMenuProvider {
 	@Override
 	default boolean shouldTriggerClientSideContainerClosingOnOpen() {
 		return shouldCloseCurrentScreen();
+	}
+
+	@Override
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	default void writeClientSideData(ServerPlayer player, AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+		if (this instanceof ExtendedMenuProvider<?> extendedProvider && menu.getType() instanceof ExtendedMenuType extendedType) {
+			// NeoForge ignores empty data, which would prevent the menu from being opened with codecs that do not write anything
+			buffer.writeBoolean(true);
+			extendedType.getStreamCodec().encode(buffer, extendedProvider.getScreenOpeningData(player));
+		} else {
+			IMenuProviderExtension.super.writeClientSideData(player, menu, buffer);
+		}
 	}
 }

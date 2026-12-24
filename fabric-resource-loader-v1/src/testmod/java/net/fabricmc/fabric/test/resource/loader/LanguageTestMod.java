@@ -19,11 +19,13 @@ package net.fabricmc.fabric.test.resource.loader;
 import net.minecraft.network.chat.Component;
 
 import net.fabricmc.api.DedicatedServerModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 
 public class LanguageTestMod implements DedicatedServerModInitializer {
 	@Override
 	public void onInitializeServer() {
-		testTranslationLoaded();
+		// NeoForge loads the translations of mods once the server starts
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> testTranslationLoaded());
 	}
 
 	private static void testTranslationLoaded() {

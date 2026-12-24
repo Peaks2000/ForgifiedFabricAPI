@@ -27,7 +27,7 @@ import net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl;
 
 @Mixin(ClientNeoForgeMod.class)
 public class ClientNeoForgeModMixin {
-	@WrapWithCondition(method = "lambda$new$0", at = @At(value = "INVOKE", target = "Lnet/neoforged/fml/config/ConfigTracker;unloadConfigs(Lnet/neoforged/fml/config/ModConfig$Type;)V"))
+	@WrapWithCondition(method = "lambda$new$17", at = @At(value = "INVOKE", target = "Lnet/neoforged/fml/config/ConfigTracker;unloadConfigs(Lnet/neoforged/fml/config/ModConfig$Type;)V"))
 	private static boolean keepInProcessServerConfigs(ConfigTracker tracker, ModConfig.Type type) {
 		return !ThreadingImpl.isServerRunning;
 	}

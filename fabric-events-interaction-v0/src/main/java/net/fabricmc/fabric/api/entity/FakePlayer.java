@@ -25,6 +25,7 @@ import com.mojang.authlib.GameProfile;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 
 import net.fabricmc.fabric.impl.event.interaction.FakePlayerPacketListener;
 

@@ -17,7 +17,7 @@
 package net.fabricmc.fabric.api.item.v1;
 
 import net.minecraft.core.Holder;
-import net.minecraft.resources.RegistryOps;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -51,20 +51,7 @@ public final class EnchantmentEvents {
 	 * @see Enchantment#canEnchant(ItemStack)
 	 * @see FabricItem#canBeEnchantedWith(ItemStack, Holder, EnchantingContext)
 	 */
-	public static final Event<AllowEnchanting> ALLOW_ENCHANTING = EventFactory.createArrayBacked(
-			AllowEnchanting.class,
-			callbacks -> (enchantment, target, context) -> {
-				for (AllowEnchanting callback : callbacks) {
-					TriState result = callback.allowEnchanting(enchantment, target, context);
-
-					if (result != TriState.DEFAULT) {
-						return result;
-					}
-				}
-
-				return TriState.DEFAULT;
-			}
-	);
+	public static final Event<AllowEnchanting> ALLOW_ENCHANTING = EventFactory.createArrayBacked(AllowEnchanting.class, EventFactory.invokerUntil(AllowEnchanting.class, TriState.DEFAULT, EventFactory.ExceptionHandling.PROPAGATE));
 
 	/**
 	 * An event that allows an {@link Enchantment} to be modified without needing to fully override an enchantment.
@@ -78,17 +65,10 @@ public final class EnchantmentEvents {
 	 * <p>Note: If you wish to modify the exclusive set of the enchantment, consider extending the
 	 * {@linkplain net.minecraft.tags.EnchantmentTags relevant tag} through your mod's data pack instead.
 	 *
-	 * @deprecated Use {@link #MODIFY_WITH_LOOKUP} instead, which provides registry access via {@link RegistryOps.RegistryInfoLookup}
+	 * @deprecated Use {@link #MODIFY_WITH_LOOKUP} instead, which provides registry access via {@link HolderGetter.Provider}
 	 */
 	@Deprecated
-	public static final Event<Modify> MODIFY = EventFactory.createArrayBacked(
-			Modify.class,
-			callbacks -> (key, builder, source) -> {
-				for (Modify callback : callbacks) {
-					callback.modify(key, builder, source);
-				}
-			}
-	);
+	public static final Event<Modify> MODIFY = EventFactory.create(Modify.class);
 
 	/**
 	 * An event that allows an {@link Enchantment} to be modified without needing to fully override an enchantment.
@@ -102,16 +82,9 @@ public final class EnchantmentEvents {
 	 * <p>Note: If you wish to modify the exclusive set of the enchantment, consider extending the
 	 * {@linkplain net.minecraft.tags.EnchantmentTags relevant tag} through your mod's data pack instead.
 	 *
-	 * <p>This is the preferred replacement for {@link #MODIFY}, providing access to registry information via {@link RegistryOps.RegistryInfoLookup}.
+	 * <p>This is the preferred replacement for {@link #MODIFY}, providing access to registry information via {@link HolderGetter.Provider}.
 	 */
-	public static final Event<ModifyWithLookup> MODIFY_WITH_LOOKUP = EventFactory.createArrayBacked(
-			ModifyWithLookup.class,
-			callbacks -> (key, builder, source, registries) -> {
-				for (ModifyWithLookup callback : callbacks) {
-					callback.modify(key, builder, source, registries);
-				}
-			}
-	);
+	public static final Event<ModifyWithLookup> MODIFY_WITH_LOOKUP = EventFactory.create(ModifyWithLookup.class);
 
 	@FunctionalInterface
 	public interface AllowEnchanting {
@@ -145,8 +118,26 @@ public final class EnchantmentEvents {
 		void modify(
 				ResourceKey<Enchantment> key,
 				Enchantment.Builder builder,
-				EnchantmentSource source
+				ResourceSource source
 		);
+
+		/**
+		 * Modifies the effects of an {@link Enchantment}.
+		 *
+		 * @param key The ID of the enchantment
+		 * @param builder The enchantment builder
+		 * @param source The source of the enchantment
+		 *
+		 * @deprecated Use {@link ResourceSource} variant instead.
+		 */
+		@Deprecated
+		default void modify(
+				ResourceKey<Enchantment> key,
+				Enchantment.Builder builder,
+				EnchantmentSource source
+		) {
+			this.modify(key, builder, source.toResourceSource());
+		}
 	}
 
 	@FunctionalInterface
@@ -162,8 +153,28 @@ public final class EnchantmentEvents {
 		void modify(
 				ResourceKey<Enchantment> key,
 				Enchantment.Builder builder,
-				EnchantmentSource source,
-				RegistryOps.RegistryInfoLookup registryInfoLookup
+				ResourceSource source,
+				HolderGetter.Provider registryInfoLookup
 		);
+
+		/**
+		 * Modifies the effects of an {@link Enchantment}.
+		 *
+		 * @param key The ID of the enchantment
+		 * @param builder The enchantment builder
+		 * @param source The source of the enchantment
+		 * @param registryInfoLookup Lookup interface used to access registry information
+		 *
+		 * @deprecated Use {@link ResourceSource} variant instead.
+		 */
+		@Deprecated
+		default void modify(
+				ResourceKey<Enchantment> key,
+				Enchantment.Builder builder,
+				EnchantmentSource source,
+				HolderGetter.Provider registryInfoLookup
+		) {
+			this.modify(key, builder, source.toResourceSource(), registryInfoLookup);
+		}
 	}
 }

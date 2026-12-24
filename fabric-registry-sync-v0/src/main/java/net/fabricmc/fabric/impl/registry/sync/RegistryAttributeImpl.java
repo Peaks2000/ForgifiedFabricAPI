@@ -16,11 +16,14 @@
 
 package net.fabricmc.fabric.impl.registry.sync;
 
+import java.util.EnumSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 
 import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
@@ -28,32 +31,51 @@ import net.fabricmc.fabric.api.event.registry.RegistryAttributeHolder;
 import net.fabricmc.fabric.mixin.registry.sync.BaseMappedRegistryAccessor;
 
 public final class RegistryAttributeImpl implements RegistryAttributeHolder {
+	private static final EnumSet<RegistryAttribute> ALLOWED_CLIENT_ATTRIBUTES = EnumSet.of(RegistryAttribute.MODDED);
+	private static final Identifier CLIENT_REGISTRY_ROOT = Identifier.withDefaultNamespace("client_root");
 	private static final Map<ResourceKey<?>, RegistryAttributeHolder> HOLDER_MAP = new ConcurrentHashMap<>();
 
-	public static RegistryAttributeHolder getHolder(ResourceKey<?> registryKey) {
-		return HOLDER_MAP.computeIfAbsent(registryKey, RegistryAttributeImpl::new);
+	public static RegistryAttributeHolder getHolder(ResourceKey<?> resourceKey) {
+		return HOLDER_MAP.computeIfAbsent(resourceKey, RegistryAttributeImpl::new);
 	}
 
 	private final ResourceKey<?> key;
+	private final boolean clientRegistry;
+	// Holds all attributes except for SYNCED, which is tracked by NeoForge
+	private final Set<RegistryAttribute> attributes = EnumSet.noneOf(RegistryAttribute.class);
 
 	private RegistryAttributeImpl(ResourceKey<?> key) {
 		this.key = key;
+		this.clientRegistry = key.registry().equals(CLIENT_REGISTRY_ROOT) || key.equals(ResourceKey.createRegistryKey(CLIENT_REGISTRY_ROOT));
 	}
 
 	@Override
 	public RegistryAttributeHolder addAttribute(RegistryAttribute attribute) {
-		if (attribute == RegistryAttribute.SYNCED) {
-			Registry<?> registry = BuiltInRegistries.REGISTRY.getValue((ResourceKey) this.key);
-			((BaseMappedRegistryAccessor) registry).invokeSetSync(true);
+		if (clientRegistry && !ALLOWED_CLIENT_ATTRIBUTES.contains(attribute)) {
+			throw new IllegalArgumentException("Attribute " + attribute + " is not supported for client registries");
 		}
+
+		if (attribute == RegistryAttribute.SYNCED) {
+			((BaseMappedRegistryAccessor) getRegistry()).invokeSetSync(true);
+		} else {
+			attributes.add(attribute);
+		}
+
 		return this;
 	}
 
 	@Override
 	public boolean hasAttribute(RegistryAttribute attribute) {
 		if (attribute == RegistryAttribute.SYNCED) {
-			return BuiltInRegistries.REGISTRY.getValue((ResourceKey) this.key).doesSync();
+			Registry<?> registry = getRegistry();
+			return registry != null && registry.doesSync();
 		}
-		return attribute == RegistryAttribute.MODDED;
+
+		return attribute == RegistryAttribute.MODDED || attributes.contains(attribute);
+	}
+
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private Registry<?> getRegistry() {
+		return BuiltInRegistries.REGISTRY.getValue((ResourceKey) this.key);
 	}
 }

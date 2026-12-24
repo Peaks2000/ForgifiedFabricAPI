@@ -32,14 +32,17 @@ public class DimensionEvents {
 	 * This event can be used to modify the environment attributes of a dimension.
 	 * The main use case is to add modded attributes to vanilla or modded dimensions
 	 */
-	public static final Event<ModifyAttributes> MODIFY_ATTRIBUTES = EventFactory.createArrayBacked(ModifyAttributes.class, listeners -> (dimension, attributes, registries) -> {
-		for (ModifyAttributes listener : listeners) {
-			listener.modifyDimensionAttributes(dimension, attributes, registries);
-		}
-	});
+	public static final Event<ModifyAttributes> MODIFY_ATTRIBUTES = EventFactory.create(ModifyAttributes.class);
 
 	@FunctionalInterface
 	public interface ModifyAttributes {
 		void modifyDimensionAttributes(Holder<DimensionType> dimension, EnvironmentAttributeMap.Builder attributes, HolderLookup.Provider registries);
+	}
+
+	/**
+	 * @deprecated This constructor is retained for backwards compatibility. Do not construct this utility class.
+	 */
+	@Deprecated(forRemoval = true)
+	public DimensionEvents() {
 	}
 }

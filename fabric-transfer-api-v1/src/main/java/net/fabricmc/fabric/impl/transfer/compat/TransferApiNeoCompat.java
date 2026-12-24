@@ -234,13 +234,4 @@ public class TransferApiNeoCompat {
 	public static boolean isInNeoTx() {
 		return COMPUTING_CAPABILITY_LOCK.get();
 	}
-
-	private static boolean definesCustomFluidType(Fluid fluid) {
-		try {
-			fluid.getFluidType();
-			return true;
-		} catch (RuntimeException e) {
-			return false;
-		}
-	}
 }

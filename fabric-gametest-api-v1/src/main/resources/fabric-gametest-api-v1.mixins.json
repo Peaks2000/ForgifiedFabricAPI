@@ -3,6 +3,7 @@
   "package": "net.fabricmc.fabric.mixin.gametest",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "RegistryManagerAccessor",
     "StructureTemplateManagerMixin"
   ],
   "server": [

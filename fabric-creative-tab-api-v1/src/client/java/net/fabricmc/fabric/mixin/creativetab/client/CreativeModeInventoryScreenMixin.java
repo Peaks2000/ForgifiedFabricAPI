@@ -17,82 +17,72 @@
 package net.fabricmc.fabric.mixin.creativetab.client;
 
 import java.util.List;
+import java.util.Objects;
 
-import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
+import net.neoforged.neoforge.client.gui.CreativeModeTabPageManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.ItemPickerMenu;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.CreativeModeTab;
 
 import net.fabricmc.fabric.api.client.creativetab.v1.FabricCreativeModeInventoryScreen;
 
 @Mixin(CreativeModeInventoryScreen.class)
-public abstract class CreativeModeInventoryScreenMixin extends AbstractContainerScreen<ItemPickerMenu> implements FabricCreativeModeInventoryScreen {
+abstract class CreativeModeInventoryScreenMixin implements FabricCreativeModeInventoryScreen {
 	@Shadow
 	private static CreativeModeTab selectedTab;
 
 	@Shadow
 	@Final
-	private List<CreativeTabsScreenPage> pages;
-	@Shadow
-	private CreativeTabsScreenPage currentPage;
+	private CreativeModeTabPageManager pages;
 
-	public CreativeModeInventoryScreenMixin(ItemPickerMenu menu, Inventory inventory, Component title) {
-		super(menu, inventory, title);
+	@Shadow
+	private void selectTab(CreativeModeTab tab) {
 	}
 
 	@Override
 	public boolean switchToPage(int page) {
-		CreativeTabsScreenPage oldPage = currentPage;
-		((CreativeModeInventoryScreen) (Object) this).setCurrentPage(pages.get(page));
-		return oldPage != currentPage;
+		if (page < 0 || page >= getPageCount() || page == getCurrentPage()) {
+			return false;
+		}
+
+		((CreativeModeTabPageManagerAccessor) (Object) pages).invokeSetPage(page, true);
+		return true;
 	}
 
 	@Override
-	public boolean switchToNextPage() {
-		CreativeTabsScreenPage oldPage = currentPage;
-		((CreativeModeInventoryScreen) (Object) this).setCurrentPage(this.pages.get(Math.min(this.pages.indexOf(this.currentPage) + 1, this.pages.size() - 1)));
-		return oldPage != currentPage;
-	}
-
-	@Override
-	public boolean switchToPreviousPage() {
-		CreativeTabsScreenPage oldPage = currentPage;
-		((CreativeModeInventoryScreen) (Object) this).setCurrentPage(this.pages.get(Math.max(this.pages.indexOf(this.currentPage) - 1, 0)));
-		return oldPage != currentPage;
+	public int getCurrentPage() {
+		return ((CreativeModeTabPageManagerAccessor) (Object) pages).getCurrentPageIdx();
 	}
 
 	@Override
 	public int getPageCount() {
-		return pages.size();
+		return ((CreativeModeTabPageManagerAccessor) (Object) pages).getPages().size();
 	}
 
 	@Override
 	public List<CreativeModeTab> getTabsOnPage(int page) {
-		return pages.get(page).getVisibleTabs();
+		return List.copyOf(((CreativeModeTabPageManagerAccessor) (Object) pages).getPages().get(page));
 	}
 
 	@Override
 	public int getPage(CreativeModeTab creativeModeTab) {
-		for (int i = 0; i < pages.size(); i++) {
-			CreativeTabsScreenPage page = pages.get(i);
+		List<List<CreativeModeTab>> tabs = ((CreativeModeTabPageManagerAccessor) (Object) pages).getPages();
 
-			if (page.getVisibleTabs().contains(creativeModeTab)) {
+		for (int i = 0; i < tabs.size(); i++) {
+			if (tabs.get(i).contains(creativeModeTab)) {
 				return i;
 			}
 		}
+
 		return -1;
 	}
 
 	@Override
 	public boolean hasAdditionalPages() {
-		return pages.size() > 1;
+		return getPageCount() > 1;
 	}
 
 	@Override
@@ -102,10 +92,19 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
 
 	@Override
 	public boolean setSelectedTab(CreativeModeTab creativeModeTab) {
-		if (selectedTab != creativeModeTab) {
-			selectedTab = creativeModeTab;
-			return true;
+		Objects.requireNonNull(creativeModeTab, "creativeModeTab");
+
+		if (selectedTab == creativeModeTab) {
+			return false;
 		}
-		return false;
+
+		int page = getPage(creativeModeTab);
+
+		if (page != getCurrentPage() && !switchToPage(page)) {
+			return false;
+		}
+
+		selectTab(creativeModeTab);
+		return true;
 	}
 }

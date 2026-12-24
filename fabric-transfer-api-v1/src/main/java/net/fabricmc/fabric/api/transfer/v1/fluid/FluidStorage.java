@@ -16,21 +16,11 @@
 
 package net.fabricmc.fabric.api.transfer.v1.fluid;
 
-import net.fabricmc.fabric.impl.transfer.compat.TransferApiNeoCompat;
-
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.lookup.v1.block.BlockApiLookup;
@@ -38,12 +28,10 @@ import net.fabricmc.fabric.api.lookup.v1.item.ItemApiLookup;
 import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
 import net.fabricmc.fabric.api.transfer.v1.fluid.base.EmptyItemFluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.base.FullItemFluidStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SidedStorageBlockEntity;
+import net.fabricmc.fabric.impl.transfer.compat.TransferApiNeoCompat;
 import net.fabricmc.fabric.impl.transfer.fluid.CombinedProvidersImpl;
-import net.fabricmc.fabric.impl.transfer.fluid.EmptyBucketStorage;
-import net.fabricmc.fabric.impl.transfer.fluid.WaterPotionStorage;
 
 /**
  * Access to {@link Storage Storage&lt;FluidVariant&gt;} instances.
@@ -126,49 +114,5 @@ public final class FluidStorage {
 	}
 
 	private FluidStorage() {
-	}
-
-	static {
-		// Initialize vanilla cauldron wrappers
-		CauldronFluidContent.getForFluid(Fluids.WATER);
-
-		// Support for SidedStorageBlockEntity.
-		FluidStorage.SIDED.registerFallback(TransferApiNeoCompat.wrapProviderSafely((level, pos, state, blockEntity, direction) -> {
-			if (blockEntity instanceof SidedStorageBlockEntity sidedStorageBlockEntity) {
-				return sidedStorageBlockEntity.getFluidStorage(direction);
-			}
-
-			return null;
-		}));
-
-		// Register combined fallback
-		FluidStorage.ITEM.registerFallback(TransferApiNeoCompat.wrapProviderSafely((stack, context) -> GENERAL_COMBINED_PROVIDER.invoker().find(context)));
-		// Register empty bucket storage
-		combinedItemApiProvider(Items.BUCKET).register(EmptyBucketStorage::new);
-		// Register full bucket storage
-		GENERAL_COMBINED_PROVIDER.register(context -> {
-			if (context.getItemVariant().getItem() instanceof BucketItem bucketItem) {
-				Fluid bucketFluid = bucketItem.getContent();
-
-				// Make sure the mapping is bidirectional.
-				if (bucketFluid != null && bucketFluid.getBucket() == bucketItem) {
-					return new FullItemFluidStorage(context, Items.BUCKET, FluidVariant.of(bucketFluid), FluidConstants.BUCKET);
-				}
-			}
-
-			return null;
-		});
-		// Register empty bottle storage, only water potion is supported!
-		combinedItemApiProvider(Items.GLASS_BOTTLE).register(context -> {
-			return new EmptyItemFluidStorage(context, emptyBottle -> {
-				ItemStack newStack = emptyBottle.toStack();
-				newStack.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.WATER));
-				return ItemVariant.of(Items.POTION, newStack.getComponentsPatch());
-			}, Fluids.WATER, FluidConstants.BOTTLE);
-		});
-		// Register water potion storage
-		combinedItemApiProvider(Items.POTION).register(WaterPotionStorage::find);
-
-		TransferApiNeoCompat.registerTransferApiFluidNeoBridge();
 	}
 }

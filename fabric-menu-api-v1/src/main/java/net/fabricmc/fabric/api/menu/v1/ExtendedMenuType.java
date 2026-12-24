@@ -18,7 +18,7 @@ package net.fabricmc.fabric.api.menu.v1;
 
 import java.util.Objects;
 
-import net.neoforged.neoforge.network.IContainerFactory;
+import net.neoforged.neoforge.network.ExtendedMenuSupplier;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -27,8 +27,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
-
-// TODO: This example needs an overhaul
 
 /**
  * A {@link MenuType} for an extended menus that
@@ -42,34 +40,62 @@ import net.minecraft.world.inventory.MenuType;
  * <h2>Example</h2>
  * <pre>
  * {@code
- * // Data class
- * public record OvenData(String label) {
- *     public static final StreamCodec<RegistryFriendlyByteBuf, OvenData> STREAM_CODEC = StreamCodec.composite(
- *     	ByteBufCodecs.STRING_UTF8,
- *     	OvenData::label,
- *     	OvenData::new
- *     );
+ * // Data record holding the additional information synced to the client
+ * public record OvenData(int burnTime) {
+ * 	public static final StreamCodec<RegistryFriendlyByteBuf, OvenData> STREAM_CODEC = StreamCodec.composite(
+ * 		ByteBufCodecs.VAR_INT,
+ * 		OvenData::burnTime,
+ * 		OvenData::new
+ * 	);
  * }
  *
  * // Creating and registering the type
- * public static final ExtendedMenuType<OvenMenu> OVEN =
- * 	new ExtendedMenuType((containerId, inventory, data) -> ..., OvenData.STREAM_CODEC);
- * Registry.register(BuiltInRegistries.MENU, Identifier.fromNamespaceAndPath("modid", "custom_menu"), OVEN);
+ * public static final ExtendedMenuType<OvenMenu, OvenData> OVEN_MENU = Registry.register(
+ * 	BuiltInRegistries.MENU,
+ * 	Identifier.fromNamespaceAndPath("modid", "oven"),
+ * 	new ExtendedMenuType<>(OvenMenu::new, OvenData.STREAM_CODEC)
+ * );
  *
  * // Note: remember to also register the screen using vanilla's MenuScreens!
  *
  * // Menu class
  * public class OvenMenu extends AbstractContainerMenu {
- * 	public OvenMenu(int syncId) {
- * 		super(MyMenus.OVEN, syncId);
- *    }
+ * 	private final int burnTime;
+ *
+ * 	// Used on the client, constructed from the synced OvenData
+ * 	public OvenMenu(int containerId, Inventory playerInventory, OvenData data) {
+ * 		this(containerId, playerInventory, data.burnTime());
+ * 	}
+ *
+ * 	// Used on the server, constructed directly from the block entity
+ * 	public OvenMenu(int containerId, Inventory playerInventory, int burnTime) {
+ * 		super(MyMenus.OVEN_MENU, containerId);
+ * 		this.burnTime = burnTime;
+ * 	}
+ * }
+ *
+ * // Menu provider, typically implemented by a block entity
+ * public class OvenBlockEntity extends BlockEntity implements ExtendedMenuProvider<OvenData> {
+ * 	private int burnTime;
+ *
+ * 	@Override
+ * 	public OvenData getScreenOpeningData(ServerPlayer player) {
+ * 		return new OvenData(burnTime);
+ * 	}
+ *
+ * 	@Override
+ * 	public Component getDisplayName() {
+ * 		return Component.translatable("container.modid.oven");
+ * 	}
+ *
+ * 	@Override
+ * 	public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+ * 		return new OvenMenu(containerId, playerInventory, burnTime);
+ * 	}
  * }
  *
  * // Opening the extended menu
- * var provider = new ExtendedMenuProvider() {
- * 	...
- * };
- * player.openMenu(provider); // only works on ServerPlayer instances
+ * player.openMenu(ovenBlockEntity); // only works on ServerPlayer instances
  * }
  * </pre>
  *
@@ -145,10 +171,16 @@ public class ExtendedMenuType<T extends AbstractContainerMenu, D> extends MenuTy
 
 	private record ExtendedMenuContainerFactory<T extends AbstractContainerMenu, D>(
 			ExtendedFactory<T, D> factory,
-			StreamCodec<? super RegistryFriendlyByteBuf, D> packetCodec) implements IContainerFactory<T> {
+			StreamCodec<? super RegistryFriendlyByteBuf, D> packetCodec) implements ExtendedMenuSupplier<T> {
 		@Override
 		public T create(int syncId, Inventory inventory, RegistryFriendlyByteBuf buf) {
-			D data = buf == null ? null : packetCodec.decode(buf);
+			D data = null;
+
+			// See MenuProviderMixin#writeClientSideData
+			if (buf != null && buf.readBoolean()) {
+				data = packetCodec.decode(buf);
+			}
+
 			return factory.create(syncId, inventory, data);
 		}
 	}

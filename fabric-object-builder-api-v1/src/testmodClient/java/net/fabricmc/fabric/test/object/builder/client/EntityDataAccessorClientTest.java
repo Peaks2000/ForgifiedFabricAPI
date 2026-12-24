@@ -16,19 +16,25 @@
 
 package net.fabricmc.fabric.test.object.builder.client;
 
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.test.object.builder.EntityDataAccessorTest;
+import net.fabricmc.fabric.test.object.builder.TrackStackEntity;
 
 public class EntityDataAccessorClientTest implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		IEventBus bus = ModLoadingContext.get().getActiveContainer().getEventBus();
-		bus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> {
-			event.registerEntityRenderer(EntityDataAccessorTest.TRACK_STACK_ENTITY.get(), TrackStackEntityRenderer::new);
-		});
+		ResourceKey<EntityRendererProvider<?>> key = ResourceKey.create(
+				ClientRegistries.ENTITY_RENDERER,
+				BuiltInRegistries.ENTITY_TYPE.getKey(EntityDataAccessorTest.TRACK_STACK_ENTITY.get())
+		);
+		EntityRendererProvider<TrackStackEntity> provider = TrackStackEntityRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, key, provider);
 	}
 }

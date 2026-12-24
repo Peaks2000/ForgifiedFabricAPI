@@ -1,7 +1,7 @@
 package net.fabricmc.fabric.impl.transfer.compat;
 
 import com.google.common.primitives.Ints;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
@@ -41,7 +41,7 @@ public final class TransferCompatUtil {
 	}
 
 	public static long toNeoBucketLong(long amount) {
-		return (long) (Ints.saturatedCast(amount) / (double) FluidConstants.BUCKET * FluidType.BUCKET_VOLUME);
+		return (long) (Ints.saturatedCast(amount) / (double) FluidConstants.BUCKET * FluidInstance.BUCKET_VOLUME);
 	}
 
 	public static int toFabricBucket(long amount) {
@@ -49,6 +49,6 @@ public final class TransferCompatUtil {
 	}
 
 	public static long toFabricBucketLong(long amount) {
-		return (long) (amount / (double) FluidType.BUCKET_VOLUME * FluidConstants.BUCKET);
+		return (long) (amount / (double) FluidInstance.BUCKET_VOLUME * FluidConstants.BUCKET);
 	}
 }

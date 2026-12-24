@@ -19,6 +19,7 @@ package net.fabricmc.fabric.mixin.resource;
 import java.net.Proxy;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.mojang.datafixers.DataFixer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -47,7 +48,7 @@ import net.fabricmc.fabric.impl.resource.pack.FabricOriginalKnownPacksGetter;
 import net.fabricmc.fabric.impl.resource.pack.ModNioPackResources;
 
 @Mixin(MinecraftServer.class)
-public class MinecraftServerMixin implements DataResourceStore, FabricOriginalKnownPacksGetter {
+class MinecraftServerMixin implements DataResourceStore, FabricOriginalKnownPacksGetter {
 	@Unique
 	private List<KnownPack> originalKnownPacks;
 
@@ -63,7 +64,7 @@ public class MinecraftServerMixin implements DataResourceStore, FabricOriginalKn
 	}
 
 	@Inject(method = "<init>", at = @At("TAIL"))
-	private void init(Thread serverThread, LevelStorageSource.LevelStorageAccess storageSource, PackRepository packRepository, WorldStem worldStem, Optional gameRules, Proxy proxy, DataFixer fixerUpper, Services services, LevelLoadListener levelLoadListener, boolean propagatesCrashes, NotificationManager notificationManager, CallbackInfo ci) {
+	private void init(Thread serverThread, LevelStorageSource.LevelStorageAccess storageSource, PackRepository packRepository, WorldStem worldStem, Optional gameRules, Proxy proxy, DataFixer fixerUpper, Services services, LevelLoadListener levelLoadListener, boolean propagatesCrashes, NotificationManager notificationManager, long minRekeyTimeMs, CallbackInfo ci) {
 		this.originalKnownPacks = worldStem.resourceManager().listPacks().flatMap(pack -> pack.location().knownPackInfo().stream()).toList();
 	}
 
@@ -79,9 +80,23 @@ public class MinecraftServerMixin implements DataResourceStore, FabricOriginalKn
 		Pack profile = resourcePackManager.getPack(profileId);
 
 		if (profile.getPackSource() instanceof BuiltinModPackSource) {
-			try (PackResources pack = profile.open()) {
-				// Prevents automatic load for built-in data packs provided by mods.
-				return pack instanceof ModNioPackResources modPack && !modPack.getActivationType().isEnabledByDefault();
+			boolean foundBuiltinPack = false;
+			boolean disabled = false;
+
+			try (Stream<PackResources> packs = profile.open()) {
+				for (PackResources pack : packs.toList()) {
+					try (pack) {
+						if (pack instanceof ModNioPackResources modPack) {
+							foundBuiltinPack = true;
+							disabled = !modPack.getActivationType().isEnabledByDefault();
+						}
+					}
+				}
+			}
+
+			// Prevents automatic load for built-in data packs provided by mods.
+			if (foundBuiltinPack) {
+				return disabled;
 			}
 		}
 

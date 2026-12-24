@@ -17,23 +17,27 @@
 package net.fabricmc.fabric.impl.registry.sync;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 import net.neoforged.neoforge.registries.ModifyRegistriesEvent;
+import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 import net.neoforged.neoforge.registries.callback.AddCallback;
 
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
+import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
+import net.fabricmc.fabric.api.event.registry.RegistryAttributeHolder;
 import net.fabricmc.fabric.api.event.registry.RegistryEntryAddedCallback;
 import net.fabricmc.fabric.api.event.registry.RegistryIdRemapCallback;
 import net.fabricmc.fabric.mixin.registry.sync.BaseMappedRegistryAccessor;
@@ -45,11 +49,33 @@ public class FabricRegistryInit implements ModInitializer {
 	private static final Map<Registry<?>, Event<RegistryEntryAddedCallback>> REGISTRY_ENTRY_ADDED_CALLBACKS = new ConcurrentHashMap<>();
 	private static final Map<Registry<?>, Event<RegistryIdRemapCallback<?>>> REMAP_CALLBACKS = new HashMap<>();
 
+	private static final List<ResourceKey<? extends Registry<?>>> SAVE_DATA_VALIDATED_REGISTRIES = List.of(
+			Registries.FLUID,
+			Registries.MOB_EFFECT,
+			Registries.BLOCK,
+			Registries.ENTITY_TYPE,
+			Registries.ITEM,
+			Registries.POTION,
+			Registries.BLOCK_ENTITY_TYPE,
+			Registries.ATTRIBUTE,
+			Registries.VILLAGER_TYPE,
+			Registries.VILLAGER_PROFESSION,
+			Registries.DATA_COMPONENT_TYPE,
+			Registries.MAP_DECORATION_TYPE,
+			Registries.BIOME,
+			Registries.ENCHANTMENT
+	);
+
 	@Override
 	public void onInitialize() {
 		IEventBus bus = ModLoadingContext.get().getActiveContainer().getEventBus();
-		bus.addListener(DataPackRegistryEvent.NewRegistry.class, DynamicRegistriesImpl::onNewDatapackRegistries);
+		bus.addListener(NewDatapackRegistryEvent.class, DynamicRegistriesImpl::onNewDatapackRegistries);
 		bus.addListener(ModifyRegistriesEvent.class, FabricRegistryInit::injectCallbacks);
+
+		// Required for save integrity
+		for (ResourceKey<? extends Registry<?>> key : SAVE_DATA_VALIDATED_REGISTRIES) {
+			RegistryAttributeHolder.get(key).addAttribute(RegistryAttribute.SAVE_DATA_VALIDATED);
+		}
 	}
 
 	public static void injectCallbacks(ModifyRegistriesEvent event) {
@@ -83,18 +109,18 @@ public class FabricRegistryInit implements ModInitializer {
 		});
 	}
 
-	public static void addRegistry(Registry<?> registry) {
+	public static void addRegistry(Registry<?> root, Registry<?> registry) {
 		RegistryManagerAccessor.invokeTrackModdedRegistry(registry.key().identifier());
 
-		boolean frozen = ((MappedRegistryAccessor) BuiltInRegistries.REGISTRY).getFrozen();
+		boolean frozen = ((MappedRegistryAccessor) root).getFrozen();
 		if (frozen) {
-			((BaseMappedRegistryAccessor) BuiltInRegistries.REGISTRY).invokeUnfreeze(false);
+			((BaseMappedRegistryAccessor) root).invokeUnfreeze(false);
 		}
 
-		((WritableRegistry) BuiltInRegistries.REGISTRY).register(registry.key(), registry, RegistrationInfo.BUILT_IN);
+		((WritableRegistry) root).register(registry.key(), registry, RegistrationInfo.BUILT_IN);
 
 		if (frozen) {
-			((WritableRegistry<?>) BuiltInRegistries.REGISTRY).freeze();
+			((WritableRegistry<?>) root).freeze();
 		}
 	}
 }

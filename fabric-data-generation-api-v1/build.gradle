@@ -19,9 +19,7 @@ dependencies {
 sourceSets {
 	testmod {
 		resources {
-			srcDirs += [
-				'src/testmod/generated'
-			]
+			srcDir 'src/testmod/generated'
 		}
 	}
 }

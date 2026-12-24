@@ -10,8 +10,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.extensions.IItemExtension;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(IItemExtension.class)
 public interface IItemExtensionClientMixin {
@@ -26,10 +24,8 @@ public interface IItemExtensionClientMixin {
         return false;
     }
 
-    @Inject(method = "shouldCauseBlockBreakReset", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isDamageableItem()Z"), cancellable = true)
-    default void shouldCauseBlockBreakReset(ItemStack oldStack, ItemStack newStack, CallbackInfoReturnable<Boolean> cir) {
-        if (!ItemStack.isSameItemSameComponents(newStack, oldStack) && oldStack.getItem().allowContinuingBlockBreaking(Minecraft.getInstance().player, oldStack, newStack)) {
-            cir.setReturnValue(false);
-        }
+    @ModifyReturnValue(method = "shouldCauseBlockBreakReset", at = @At("RETURN"))
+    default boolean shouldCauseBlockBreakReset(boolean result, ItemStack oldStack, ItemStack newStack) {
+        return result && !(ItemStack.isSameItem(oldStack, newStack) && oldStack.getItem().allowContinuingBlockBreaking(Minecraft.getInstance().player, oldStack, newStack));
     }
 }

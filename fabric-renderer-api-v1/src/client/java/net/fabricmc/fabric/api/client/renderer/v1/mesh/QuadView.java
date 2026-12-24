@@ -174,16 +174,25 @@ public interface QuadView {
 	RenderType itemRenderType();
 
 	/**
+	 * @see MutableQuadView#itemGlintRenderType(RenderType)
+	 */
+	RenderType itemGlintRenderType();
+
+	/**
+	 * @see MutableQuadView#itemGlintSpecialRenderType(RenderType)
+	 */
+	RenderType itemGlintSpecialRenderType();
+
+	/**
 	 * @see MutableQuadView#emissive(boolean)
 	 */
 	boolean emissive();
 
 	/**
-	 * This method is equivalent to {@link BakedQuad.MaterialInfo#shade()}.
-	 *
-	 * @see MutableQuadView#diffuseShade(boolean)
+	 * @see MutableQuadView#shadeDirectionOverride(Direction)
 	 */
-	boolean diffuseShade();
+	@Nullable
+	Direction shadeDirectionOverride();
 
 	/**
 	 * @see MutableQuadView#ambientOcclusion(TriState)
@@ -252,7 +261,7 @@ public interface QuadView {
 			}
 		}
 
-		BakedQuad.MaterialInfo materialInfo = new BakedQuad.MaterialInfo(sprite, chunkLayer(), itemRenderType(), tintIndex(), diffuseShade(), lightEmission);
+		BakedQuad.MaterialInfo materialInfo = new BakedQuad.MaterialInfo(sprite, chunkLayer(), itemRenderType(), itemGlintRenderType(), itemGlintSpecialRenderType(), tintIndex(), shadeDirectionOverride(), lightEmission);
 
 		return new BakedQuad(
 				position0,
@@ -267,21 +276,6 @@ public interface QuadView {
 				materialInfo
 		);
 	}
-
-	/**
-	 * Buffers this quad's vertex data into the given {@link VertexConsumer} without any additional
-	 * transformations. The given overlay value will be applied to all output vertices as
-	 * {@link QuadView}s don't store overlay values.
-	 *
-	 * <p>Unlike
-	 * {@link VertexConsumer#putBlockBakedQuad(float, float, float, BakedQuad, QuadInstance)},
-	 * output vertex normals are based on the {@linkplain #faceNormal() exact face normal} or set
-	 * vertex normals instead of the {@linkplain #lightFace() quantized face normal}.
-	 *
-	 * @param overlayCoords the overlay value to use for all output vertices
-	 * @param vertexConsumer the vertex consumer to output to
-	 */
-	void buffer(int overlayCoords, VertexConsumer vertexConsumer);
 
 	/**
 	 * Buffers this quad's vertex data into the given {@link VertexConsumer} with an additional

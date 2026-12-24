@@ -3,9 +3,11 @@
   "package": "net.fabricmc.fabric.mixin.command.client",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "ClientPacketListenerAccessor",
+    "ClientCommonPacketListenerImplMixin",
     "ClientPacketListenerMixin",
-    "ClientSuggestionProviderMixin"
+    "ClientSuggestionContextMixin",
+    "SuggestionBoxAccessor",
+    "SuggestionBoxMixin"
   ],
   "injectors": {
     "defaultRequire": 1

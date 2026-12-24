@@ -78,7 +78,8 @@ public final class EntityEventHooks {
 	
 	@SubscribeEvent
 	public static void tryRemoveEffect(MobEffectEvent.Remove event) {
-		if (!ServerMobEffectEvents.ALLOW_EARLY_REMOVE.invoker().allowEarlyRemove(event.getEffectInstance(), event.getEntity(), MobEffectUtil.getCommandContext())) {
+		// NeoForge also fires the event when the entity does not have the effect
+		if (event.getEffectInstance() != null && !ServerMobEffectEvents.ALLOW_EARLY_REMOVE.invoker().allowEarlyRemove(event.getEffectInstance(), event.getEntity(), MobEffectUtil.getCommandContext())) {
 			event.setCanceled(true);
 		}
 	}

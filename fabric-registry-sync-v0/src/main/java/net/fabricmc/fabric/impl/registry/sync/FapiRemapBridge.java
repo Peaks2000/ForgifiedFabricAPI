@@ -20,11 +20,7 @@ public final class FapiRemapBridge<T> implements ClearCallback<T>, BakeCallback<
 	private Int2ObjectMap<Identifier> oldIdMap;
 
 	@Override
-	public void onClear(Registry<T> registry, boolean full) {
-		if (full) {
-			oldIdMap = null;
-			return;
-		}
+	public void onClear(Registry<T> registry) {
 		oldIdMap = new Int2ObjectOpenHashMap<>();
 		for (T value : registry) {
 			oldIdMap.put(registry.getId(value), registry.getKey(value));

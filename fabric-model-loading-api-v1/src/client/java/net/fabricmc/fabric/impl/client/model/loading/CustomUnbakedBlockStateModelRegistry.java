@@ -21,18 +21,19 @@ import java.util.function.Function;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.MapCodec;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
+import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
 import net.neoforged.neoforge.common.util.NeoForgeExtraCodecs;
 
 import net.minecraft.client.renderer.block.dispatch.SingleVariant;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 
-import net.fabricmc.fabric.mixin.client.model.loading.BlockStateModelHooksAccessor;
 
 public class CustomUnbakedBlockStateModelRegistry {
 	public static final String TYPE_KEY = "fabric:type";
 
 	public static void register(Identifier id, MapCodec<? extends net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel> codec) {
-		BlockStateModelHooksAccessor.getBlockStateModelIDs().put(id, wrapCodec(codec));
+		Registry.register(NeoForgeClientRegistries.BLOCK_STATE_MODEL_TYPE, id, wrapCodec(codec));
 	}
 
 	@SuppressWarnings("unchecked")
@@ -48,7 +49,7 @@ public class CustomUnbakedBlockStateModelRegistry {
 	) {
 		var nested = NeoForgeExtraCodecs.dispatchMapOrElse(
 				TYPE_KEY,
-				BlockStateModelHooksAccessor.getBlockStateModelIDs().codec(Identifier.CODEC),
+				NeoForgeClientRegistries.BLOCK_STATE_MODEL_TYPE.byNameCodec(),
 				CustomUnbakedBlockStateModel::codec,
 				Function.identity(),
 				original);

@@ -16,7 +16,9 @@
     "FabricMC"
   ],
   "depends": {
-    "fabricloader": ">=0.18.4"
+    "fabricloader": ">=0.20.0",
+    "fabric-api-base": "*",
+    "fabric-screen-api-v1": "*"
   },
   "description": "Key Mapping registry API.",
   "mixins": [
@@ -27,7 +29,8 @@
   },
   "entrypoints": {
     "client": [
-      "net.fabricmc.fabric.impl.client.keymapping.FabricKeyMappingImpl"
+      "net.fabricmc.fabric.impl.client.keymapping.FabricKeyMappingImpl",
+      "net.fabricmc.fabric.impl.client.keymapping.KeyMappingClientInitializer"
     ]
   }
 }
