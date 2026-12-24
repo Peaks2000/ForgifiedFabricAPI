@@ -18,8 +18,10 @@ package net.fabricmc.fabric.mixin.creativetab.client;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 import net.neoforged.neoforge.client.gui.CreativeModeTabPageManager;
+import net.neoforged.neoforge.common.CreativeModeTabRegistry;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -64,11 +66,19 @@ abstract class CreativeModeInventoryScreenMixin implements FabricCreativeModeInv
 
 	@Override
 	public List<CreativeModeTab> getTabsOnPage(int page) {
-		return List.copyOf(((CreativeModeTabPageManagerAccessor) (Object) pages).getPages().get(page));
+		// The default tabs are shown on every page, but are not part of NeoForge's pages
+		return Stream.concat(
+				((CreativeModeTabPageManagerAccessor) (Object) pages).getPages().get(page).stream(),
+				CreativeModeTabRegistry.getDefaultTabs().stream().filter(CreativeModeTab::shouldDisplay)
+		).toList();
 	}
 
 	@Override
 	public int getPage(CreativeModeTab creativeModeTab) {
+		if (CreativeModeTabRegistry.getDefaultTabs().contains(creativeModeTab)) {
+			return getCurrentPage();
+		}
+
 		List<List<CreativeModeTab>> tabs = ((CreativeModeTabPageManagerAccessor) (Object) pages).getPages();
 
 		for (int i = 0; i < tabs.size(); i++) {
