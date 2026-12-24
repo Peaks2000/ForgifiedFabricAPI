@@ -2,7 +2,7 @@
   "required": true,
   "package": "net.fabricmc.fabric.mixin.screen",
   "compatibilityLevel": "JAVA_25",
-  "mixins": [
+  "client": [
     "AbstractContainerScreenMixin",
     "AbstractRecipeBookScreenMixin",
     "GuiMixin",
