@@ -40,6 +40,14 @@ jobs:
       - name: Create placeholder assets dir
         run: mkdir -p ${{ env.GRADLE_USER_HOME }}/caches/fabric-loom/assets
 
+      # Remove once the 26.4 loader is published. Its version uses the branch and commit count.
+      - name: Build Forgified Fabric Loader
+        run: |
+          git clone --quiet --no-checkout https://github.com/Peaks2000/ForgifiedFabricLoader.git "$RUNNER_TEMP/loader"
+          cd "$RUNNER_TEMP/loader"
+          git checkout -B 26.4.x cb4a365ab0c2568631432a862604438c13496eea
+          ./gradlew publishToMavenLocal --stacktrace
+
       - name: Build with Gradle
         run: ./gradlew build publishToMavenLocal --stacktrace
 
