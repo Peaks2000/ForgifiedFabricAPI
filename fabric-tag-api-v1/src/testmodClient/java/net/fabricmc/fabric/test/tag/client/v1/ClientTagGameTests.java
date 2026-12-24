@@ -92,6 +92,7 @@ public class ClientTagGameTests implements FabricClientGameTest {
 			try (TestDedicatedServerConnection connection = serverContext.connect()) {
 //				context.runOnClient(ClientTagGameTests::clientTagDedicatedServerTests);
 				serverContext.runOnServer(ClientTagGameTests::reloadAndAddServerTagTests);
+				connection.waitForClientboundPackets();
 			}
 		}
 
@@ -101,6 +102,7 @@ public class ClientTagGameTests implements FabricClientGameTest {
 		) {
 			try (TestDedicatedServerConnection connection = serverContext.connect()) {
 				serverContext.runOnServer(ClientTagGameTests::reAddRemovedValueTests);
+				connection.waitForClientboundPackets();
 			}
 		}
 	}

@@ -20,7 +20,6 @@ import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -32,7 +31,7 @@ public class EntityDataAccessorClientTest implements ClientModInitializer {
 	public void onInitializeClient() {
 		ResourceKey<EntityRendererProvider<?>> key = ResourceKey.create(
 				ClientRegistries.ENTITY_RENDERER,
-				BuiltInRegistries.ENTITY_TYPE.getKey(EntityDataAccessorTest.TRACK_STACK_ENTITY.get())
+				EntityDataAccessorTest.TRACK_STACK_KEY.identifier()
 		);
 		EntityRendererProvider<TrackStackEntity> provider = TrackStackEntityRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, key, provider);

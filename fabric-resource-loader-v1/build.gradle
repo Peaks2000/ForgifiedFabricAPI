@@ -35,24 +35,11 @@ sourceSets {
 	}
 }
 
-//rootProject.allprojects.each { p ->
-//	if (p.extensions.findByName("loom") == null) {
-//		return // Skip over the meta projects
-//	}
-
-	neoForge.mods.register("fabric-resource-loader-v0-testmod-a") {
-		sourceSet sourceSets.testmodA
+// Make the fixtures available to both module and aggregate game tests.
+[project, rootProject].each { target ->
+	[sourceSets.testmodA, sourceSets.testmodB, sourceSets.testmodC].each { fixture ->
+		target.neoForge.mods.register("fabric-resource-loader-v1-${fixture.name}") {
+			sourceSet fixture
+		}
 	}
-	neoForge.mods.register("fabric-resource-loader-v0-testmod-b") {
-		sourceSet sourceSets.testmodB
-	}
-	neoForge.mods.register("fabric-resource-loader-v0-testmod-c") {
-		sourceSet sourceSets.testmodC
-	}
-//}
-
-//loom.nestJars(tasks.named("testmodJar"), project.files(
-//	tasks.testmodAJar,
-//	tasks.testmodBJar,
-//	tasks.testmodCJar
-//))
+}

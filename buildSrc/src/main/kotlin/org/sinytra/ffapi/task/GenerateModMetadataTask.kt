@@ -146,7 +146,7 @@ abstract class GenerateModMetadataTask : DefaultTask() {
             val mods = listOf(
                 Mod(
                     modId = normalModid,
-                    version = "\${file.jarVersion}",
+                    version = if (isTestMod) json.get("version").asString else "\${file.jarVersion}",
                     displayName = "Forgified " + json.get("name").asString,
                     logoFile = json.get("icon")?.asString, // used because otherwise some launchers can't parse the logo
                     iconFile = json.get("icon")?.asString,

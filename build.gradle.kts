@@ -52,7 +52,12 @@ ext["upstreamVersion"] = upstreamVersion
 version = "$upstreamVersion+$versionMc+$implementationVersion${(if (System.getenv("GITHUB_RUN_NUMBER") == null) "+local" else "")}"
 println("Version: $version")
 
-val injectedInterfaces = configurations.create("injectedInterfaces")
+// The root has no Java sources. Publish the combined compile-time interfaces
+// without injecting them again into the game used for aggregate test runs.
+val injectedInterfaces = configurations.create("injectedInterfaces") {
+    isCanBeConsumed = false
+    attributes.attribute(Category.CATEGORY_ATTRIBUTE, objects.named("interfaceinjection"))
+}
 val ENABLE_RECOMP_FOR = listOf(
     "fabric-data-attachment-api-v1",
     "fabric-data-generation-api-v1",
@@ -207,13 +212,13 @@ allprojects {
             }
         }
 
-        rootProject.dependencies.add("interfaceInjectionData", project(project.path))
+        rootProject.dependencies.add(injectedInterfaces.name, project(project.path))
         rootProject.dependencies.add("accessTransformers", project(project.path))
     }
 }
 
 val mergeInterfaces = tasks.register("mergeInterfaces", MergeInterfaceInjectionTask::class) {
-    inputFiles.from(configurations.interfaceInjectionData)
+    inputFiles.from(injectedInterfaces)
     outputFile = file("build/$name/merged.json")
 }
 

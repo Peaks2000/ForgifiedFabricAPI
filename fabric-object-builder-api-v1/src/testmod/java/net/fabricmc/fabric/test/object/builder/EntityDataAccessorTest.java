@@ -52,7 +52,7 @@ public class EntityDataAccessorTest implements ModInitializer {
 	private static final Identifier OPTIONAL_DYE_COLOR_ID = ObjectBuilderTestConstants.id("optional_dye_color");
 	static EntityDataSerializer<Optional<DyeColor>> OPTIONAL_DYE_COLOR = EntityDataSerializer.forValueType(DyeColor.STREAM_CODEC.apply(ByteBufCodecs::optional));
 
-	private static final ResourceKey<EntityType<?>> TRACK_STACK_KEY = ResourceKey.create(Registries.ENTITY_TYPE, ObjectBuilderTestConstants.id("track_stack"));
+	public static final ResourceKey<EntityType<?>> TRACK_STACK_KEY = ResourceKey.create(Registries.ENTITY_TYPE, ObjectBuilderTestConstants.id("track_stack"));
 	public static Supplier<EntityType<TrackStackEntity>> TRACK_STACK_ENTITY = Suppliers.memoize(() -> FabricEntityType.Builder.createMob(TrackStackEntity::new, MobCategory.MISC, builder -> builder.defaultAttributes(Mob::createMobAttributes))
 			.sized(0.4f, 2.8f)
 			.clientTrackingRange(10)
