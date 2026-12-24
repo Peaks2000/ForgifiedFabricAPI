@@ -1,5 +1,6 @@
 # Gradle
 .gradle
+.kotlin/
 
 # VSCode
 .settings/
@@ -45,4 +46,4 @@ $RECYCLE.BIN/
 # Mac
 .DS_Store
 
-!/build-logic/src/**
+!/buildSrc/src/**

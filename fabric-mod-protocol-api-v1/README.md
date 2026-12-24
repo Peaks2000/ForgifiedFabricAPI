@@ -10,20 +10,20 @@ This is the simplest way to define it. Can be useful when you don't need to chan
 or external dependencies. It is set within custom field of that file under "fabric:mod_protocol_v1" key.
 
 It can be defined in multiple ways:
-- The inline definition. This will automatically use mods id with "mod" namespace as the protocol identifier. 
+- The inline definition. This will automatically use mods id with "mod" namespace as the protocol identifier.
   It makes it so the mod is required on both client and server to match provided version predicate.
   The predicate itself uses the same format as dependency declarations.
 
   Example usage: `"fabric:mod_protocol_v1": "1.2.x"`
-- Full object definition. All fields are optional, defaulting to existing properties in fabric.mods.json or in case of require to allow all   
+- Full object definition. All fields are optional, defaulting to existing properties in fabric.mods.json or in case of require to allow all
     - `id` is the protocols identifier, which can have any namespace and path, as long as it's valid.
       It is optional and defaults to an ID with "mod" namespace and path equal to mod's id.
-    - `name` is a name displayed if protocol doesn't match. It's optional and by default it uses one from mod's metadata.   
-    - `version` is a version displayed if protocol doesn't match. It's optional and by default it uses one from mod's metadata.   
-    - `require` controls the version requirement for both client and server, setting this is equal to setting both `require_client` and `require_server` 
-    - `require_client` controls the required versions for the clients, defaults to allowing all connections   
-    - `require_server` controls the required versions for the servers, defaults to allowing all connections   
-  
+    - `name` is a name displayed if protocol doesn't match. It's optional and by default it uses one from mod's metadata.
+    - `version` is a version displayed if protocol doesn't match. It's optional and by default it uses one from mod's metadata.
+    - `require` controls the version requirement for both client and server, setting this is equal to setting both `require_client` and `require_server`
+    - `require_client` controls the required versions for the clients, defaults to allowing all connections
+    - `require_server` controls the required versions for the servers, defaults to allowing all connections
+
   Example usage:
   ```
   "fabric:mod_protocol_v1": {
@@ -73,7 +73,7 @@ two custom payload packets:
   if client should automatically disconnect in case of a mismatch (always true for Fabric servers).
   Do note that in case of a matching failure, the client will still disconnect if disconnect on failure is set to false,
   just at a later point instead!
-  
+
   Format of the payload looks as follows:
   - Number of entries (VarInt)
   - ModProtocol entries:
@@ -82,10 +82,10 @@ two custom payload packets:
     - Server side version of the mod protocol (UTF8 String)
     - Required version of the mod protocol on the client or empty (UTF8 String)
   - Disconnect on failure (boolean).
-- Serverbound `fabric:mod_protocol/response/v1` - Contains a map of supported client side protocols (id to version) 
+- Serverbound `fabric:mod_protocol/response/v1` - Contains a map of supported client side protocols (id to version)
   and a list of missing server protocols. This packet is only sent in case of a success (all protocols matched) or if
   the disconnect field of request packet is set to false.
-  
+
   Format of the payload looks as follows:
   - Number of client side supported entries (VarInt)
   - Supported Protocol entries:
