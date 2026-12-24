@@ -25,6 +25,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
 
 import net.fabricmc.fabric.impl.client.gametest.util.WindowHooks;
 
@@ -32,7 +33,10 @@ import net.fabricmc.fabric.impl.client.gametest.util.WindowHooks;
 class GlCommandEncoderMixin {
 	@WrapOperation(method = "presentTexture", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/DirectStateAccess;blitFrameBuffers(IIIIIIIIIIII)V"))
 	private void blitFrameBuffer(DirectStateAccess manager, int readFramebuffer, int drawFramebuffer, int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter, Operation<Void> original, @Local(argsOnly = true) GpuTextureView gpuTextureView) {
-		if (gpuTextureView.texture() == Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTexture()) {
+		GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
+
+		// NeoForge's loading screen is presented before the game renderer exists
+		if (gameRenderer != null && gpuTextureView.texture() == gameRenderer.mainRenderTarget().getColorTexture()) {
 			WindowHooks window = ((WindowHooks) (Object) Minecraft.getInstance().getWindow());
 			dstY0 = 0;
 			dstX1 = window.fabric_getRealFramebufferWidth();
