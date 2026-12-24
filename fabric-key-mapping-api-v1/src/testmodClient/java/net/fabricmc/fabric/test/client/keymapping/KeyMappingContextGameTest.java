@@ -535,6 +535,13 @@ public class KeyMappingContextGameTest implements FabricClientGameTest {
 			openKeyCapture(context);
 			context.getInput().holdKey(inScreen);
 			context.runOnClient(client -> {
+				if (inScreen.isDown() || always.isDown() || inScreen.consumeClick() || always.consumeClick()) {
+					throw new AssertionError("Capturing a keyboard binding must not activate contextual shortcuts");
+				}
+			});
+			// NeoForge waits for key release to allow modifier combinations.
+			context.getInput().releaseKey(inScreen);
+			context.runOnClient(client -> {
 				KeyBindsScreen screen = (KeyBindsScreen) client.gui.screen();
 
 				if (screen.selectedKey != null || !legacy.matches(KeyMappingHelper.getBoundKeyOf(inScreen))) {
@@ -545,7 +552,6 @@ public class KeyMappingContextGameTest implements FabricClientGameTest {
 					throw new AssertionError("Capturing a keyboard binding must not activate contextual shortcuts");
 				}
 			});
-			context.getInput().releaseKey(inScreen);
 			context.getInput().pressKey(inScreen);
 			context.runOnClient(client -> {
 				if (!inScreen.consumeClick() || !always.consumeClick()) {
@@ -622,6 +628,13 @@ public class KeyMappingContextGameTest implements FabricClientGameTest {
 				screen.selectedKey = client.options.keyJump;
 			});
 			context.getInput().holdKey(options -> options.keyDebugModifier);
+			context.runOnClient(client -> {
+				if (client.options.keyDebugModifier.isDown()) {
+					throw new AssertionError("Rebinding must consume the debug modifier press");
+				}
+			});
+			// NeoForge commits the binding on release.
+			context.getInput().releaseKey(options -> options.keyDebugModifier);
 			context.runOnClient(client -> {
 				KeyBindsScreen screen = (KeyBindsScreen) client.gui.screen();
 				InputConstants.Key boundJumpKey = KeyMappingHelper.getBoundKeyOf(client.options.keyJump);
