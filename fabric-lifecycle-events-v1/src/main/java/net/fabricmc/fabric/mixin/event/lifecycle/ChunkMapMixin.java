@@ -41,10 +41,10 @@ abstract class ChunkMapMixin {
 	private ServerLevel level;
 
 	/**
-	 * Injection is inside of scheduleUnload.
-	 * We inject just after "setLoaded" is made false, since here the LevelChunk is guaranteed to be unloaded.
+	 * Saving can promote pending block entities and fire their load callbacks.
+	 * Notify listeners after that promotion, while the chunk is still present in the level.
 	 */
-	@Inject(method = "lambda$scheduleUnload$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ChunkMap;save(Lnet/minecraft/world/level/chunk/ChunkAccess;)Z"))
+	@Inject(method = "lambda$scheduleUnload$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ChunkMap;save(Lnet/minecraft/world/level/chunk/ChunkAccess;)Z", shift = At.Shift.AFTER))
 	private void onChunkUnload(ChunkHolder chunkHolder, CompletableFuture<?> completableFuture, long l, CallbackInfo ci, @Local(name = "chunk") ChunkAccess chunk) {
 		if (chunk instanceof LevelChunk levelChunk) {
 			ServerChunkEvents.CHUNK_UNLOAD.invoker().onChunkUnload(this.level, levelChunk);
