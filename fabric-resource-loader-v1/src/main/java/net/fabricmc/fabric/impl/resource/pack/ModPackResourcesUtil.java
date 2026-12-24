@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import com.google.gson.Gson;
@@ -70,7 +71,7 @@ import net.fabricmc.loader.api.metadata.ModMetadata;
 public final class ModPackResourcesUtil {
 	public static final Gson GSON = new Gson();
 	private static final Logger LOGGER = LoggerFactory.getLogger(ModPackResourcesUtil.class);
-	private static final String LOAD_ORDER_KEY = "fabric:resource_load_order";
+	static final String LOAD_ORDER_KEY = "fabric:resource_load_order";
 
 	private ModPackResourcesUtil() {
 	}
@@ -120,17 +121,23 @@ public final class ModPackResourcesUtil {
 	}
 
 	public static void addLoadOrdering(CustomValue.CvObject object, List<String> allIds, ModPackResourcesSorter sorter, Order order, String currentId) {
-		var modIds = new ArrayList<String>();
+		forEachOrderedMod(object, order, modId -> {
+			if (allIds.contains(modId)) {
+				sorter.addLoadOrdering(modId, currentId, order);
+			}
+		});
+	}
 
+	static void forEachOrderedMod(CustomValue.CvObject object, Order order, Consumer<String> consumer) {
 		CustomValue array = object.get(order.jsonKey);
 		if (array == null) return;
 
 		switch (array.getType()) {
-			case STRING -> modIds.add(array.getAsString());
+			case STRING -> consumer.accept(array.getAsString());
 			case ARRAY -> {
 				for (CustomValue id : array.getAsArray()) {
 					if (id.getType() == CustomValue.CvType.STRING) {
-						modIds.add(id.getAsString());
+						consumer.accept(id.getAsString());
 					}
 				}
 			}
@@ -139,8 +146,6 @@ public final class ModPackResourcesUtil {
 				return;
 			}
 		}
-
-		modIds.stream().filter(allIds::contains).forEach(modId -> sorter.addLoadOrdering(modId, currentId, order));
 	}
 
 	public static void refreshAutoEnabledPacks(List<Pack> enabledProfiles, Map<String, Pack> allProfiles) {

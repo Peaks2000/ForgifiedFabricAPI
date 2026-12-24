@@ -12,6 +12,7 @@
     "PackRepositoryMixin",
     "ReloadableServerResourcesMixin",
     "ResourceMixin",
+    "ResourcePackLoaderMixin",
     "ServerboundSelectKnownPacksMixin",
     "ServerConfigurationPacketListenerImplMixin",
     "ServerFunctionLibraryMixin",
