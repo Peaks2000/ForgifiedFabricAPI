@@ -16,15 +16,16 @@
 
 package net.fabricmc.fabric.impl.client.renderer;
 
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jspecify.annotations.Nullable;
 
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.components.debug.DebugEntryCategory;
 import net.minecraft.client.gui.components.debug.DebugGroups;
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
-import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -38,7 +39,8 @@ public class DebugOverlayClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		Registry.register(BuiltInClientRegistries.DEBUG_SCREEN_ENTRY, ACTIVE_RENDERER, new ActiveRendererDebugOverlayEntry());
+		IEventBus bus = ModLoadingContext.get().getActiveContainer().getEventBus();
+		bus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.DEBUG_SCREEN_ENTRY, ACTIVE_RENDERER.identifier(), ActiveRendererDebugOverlayEntry::new));
 	}
 
 	private static class ActiveRendererDebugOverlayEntry implements DebugScreenEntry {

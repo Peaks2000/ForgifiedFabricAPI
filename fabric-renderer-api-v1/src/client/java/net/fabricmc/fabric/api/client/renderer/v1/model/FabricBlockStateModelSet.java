@@ -16,6 +16,8 @@
 
 package net.fabricmc.fabric.api.client.renderer.v1.model;
 
+import net.neoforged.neoforge.client.extensions.BlockStateModelSetExtension;
+
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -25,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Note: This interface is automatically implemented on {@link BlockStateModelSet} via Mixin and interface injection.
  */
-public interface FabricBlockStateModelSet {
+public interface FabricBlockStateModelSet extends BlockStateModelSetExtension {
 	/**
 	 * Alternative for {@link BlockStateModelSet#getParticleMaterial(BlockState)} that additionally accepts a
 	 * {@link BlockAndTintGetter} and {@link BlockPos} to invoke
@@ -39,6 +41,7 @@ public interface FabricBlockStateModelSet {
 	 * @param pos The position of the block in the level.
 	 * @return the particle material
 	 */
+	@Override
 	default Material.Baked getParticleMaterial(BlockState state, BlockAndTintGetter level, BlockPos pos) {
 		return ((BlockStateModelSet) this).get(state).particleMaterial(
 				level, pos, state);

@@ -54,6 +54,12 @@ abstract class DataComponentMapBuilderMixin implements FabricComponentMapBuilder
 		return (T) this.map.get(type);
 	}
 
+	// Resolves the conflict with DataComponentGetter, which NeoForge implements on the builder
+	@Override
+	public <T> T getOrDefault(DataComponentType<T> type, T defaultValue) {
+		return FabricComponentMapBuilder.super.getOrDefault(type, defaultValue);
+	}
+
 	@Override
 	public <T> List<T> getOrEmpty(DataComponentType<List<T>> type) {
 		// creating a new array list guarantees that the list in the map is mutable
