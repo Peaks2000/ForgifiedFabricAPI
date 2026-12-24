@@ -16,6 +16,7 @@
 
 package net.fabricmc.fabric.impl.biome.modification;
 
+import java.util.AbstractList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -337,7 +338,7 @@ public class BiomeModificationContextImpl implements BiomeModificationContext {
 		 * so changes made to the attribute must be mirrored to it.
 		 */
 		private void replace(MobSpawnSettings settings) {
-			spawnSettings.removeSpawns(entry -> true);
+			List.copyOf(spawnSettings.getSpawnerTypes()).forEach(spawnSettings::dontOverride);
 			spawnSettings.removeSpawnCost(spawnSettings.getEntityTypes().toArray(EntityType<?>[]::new));
 			settings.definedCategories().forEach(category -> spawnSettings.addAllSpawns(category, settings.getMobsInCategory(category)));
 			spawnSettings.addAllCosts(settings.allSpawnCosts());
@@ -352,8 +353,23 @@ public class BiomeModificationContextImpl implements BiomeModificationContext {
 		public @UnmodifiableView List<Weighted<MobSpawnSettings.SpawnerData>> getMobs(MobCategory category) {
 			Objects.requireNonNull(category);
 
-			WeightedList.Builder<MobSpawnSettings.SpawnerData> spawner = spawnSettings.getSpawner(category);
-			return spawner != null ? spawner.getList() : List.of();
+			// Replacing a spawn attribute can replace the category builder itself.
+			return Collections.unmodifiableList(new AbstractList<>() {
+				private List<Weighted<MobSpawnSettings.SpawnerData>> entries() {
+					var spawner = spawnSettings.getSpawner(category);
+					return spawner != null ? spawner.getList() : List.of();
+				}
+
+				@Override
+				public Weighted<MobSpawnSettings.SpawnerData> get(int index) {
+					return entries().get(index);
+				}
+
+				@Override
+				public int size() {
+					return entries().size();
+				}
+			});
 		}
 
 		@Override

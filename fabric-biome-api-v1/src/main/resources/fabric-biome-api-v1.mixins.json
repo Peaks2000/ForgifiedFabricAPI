@@ -3,6 +3,7 @@
   "package": "net.fabricmc.fabric.mixin.biome",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "BiomeInfoBuilderMixin",
     "BiomeSourceMixin",
     "ClimateSamplerMixin",
     "NetherBiomePresetMixin",

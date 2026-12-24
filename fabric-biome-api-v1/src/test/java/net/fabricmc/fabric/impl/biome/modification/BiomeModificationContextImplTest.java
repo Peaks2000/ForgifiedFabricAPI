@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 
+import net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -67,7 +68,7 @@ class BiomeModificationContextImplTest {
 	@Test
 	void genericSpawnSettingsUpdateBeforeSpecializedUpdate() {
 		for (GenericSpawnSettingsUpdate update : GenericSpawnSettingsUpdate.values()) {
-			Biome biome = createBiome();
+			BiomeInfo.Builder biome = createBiome();
 			BiomeModificationContextImpl context = createContext(biome);
 			List<Weighted<MobSpawnSettings.SpawnerData>> creatureView = context.getMobSpawnSettings().getMobs(MobCategory.CREATURE);
 
@@ -75,9 +76,8 @@ class BiomeModificationContextImplTest {
 			assertEquals(List.of(EntityTypes.COW), getSpawnTypes(creatureView), update.name());
 
 			context.getMobSpawnSettings().addSpawn(EntityTypes.ZOMBIE, 1, ConstantInt.of(1));
-			context.freeze();
 
-			MobSpawnSettings spawnSettings = resolveSpawnSettings(biome, baseSpawns());
+			MobSpawnSettings spawnSettings = resolveSpawnSettings(biome.build(), baseSpawns());
 			assertEquals(List.of(EntityTypes.COW), getSpawnTypes(spawnSettings, MobCategory.CREATURE), update.name());
 			assertEquals(List.of(EntityTypes.ZOMBIE), getSpawnTypes(spawnSettings, MobCategory.MONSTER), update.name());
 			assertEquals(
@@ -92,15 +92,15 @@ class BiomeModificationContextImplTest {
 	@Test
 	void genericSpawnSettingsUpdateAfterSpecializedUpdate() {
 		for (GenericSpawnSettingsUpdate update : GenericSpawnSettingsUpdate.values()) {
-			Biome biome = createBiome();
+			BiomeInfo.Builder biome = createBiome();
 			BiomeModificationContextImpl context = createContext(biome);
 
 			context.getMobSpawnSettings().addSpawn(EntityTypes.ZOMBIE, 1, ConstantInt.of(1));
 			update.apply(context.getAttributes(), cowSpawns());
-			context.freeze();
 
-			assertEquals(List.of(EntityTypes.COW), getSpawnTypes(biome, MobCategory.CREATURE), update.name());
-			assertEquals(List.of(), getSpawnTypes(biome, MobCategory.MONSTER), update.name());
+			BiomeInfo result = biome.build();
+			assertEquals(List.of(EntityTypes.COW), getSpawnTypes(result, MobCategory.CREATURE), update.name());
+			assertEquals(List.of(), getSpawnTypes(result, MobCategory.MONSTER), update.name());
 		}
 	}
 
@@ -119,9 +119,10 @@ class BiomeModificationContextImplTest {
 		@SuppressWarnings("unchecked")
 		Holder.Reference<WorldCarver> carver = mock(Holder.Reference.class);
 		when(placedFeatures.get(featureKey)).thenReturn(Optional.of(feature));
+		when(placedFeatures.getOrThrow(featureKey)).thenReturn(feature);
 		when(carvers.get(carverKey)).thenReturn(Optional.of(carver));
 
-		Biome biome = createBiome();
+		BiomeInfo.Builder biome = createBiome();
 		BiomeModificationContextImpl context = new BiomeModificationContextImpl(registries, biome);
 
 		BiomeModificationContext.WeatherContext weather = context.getWeather();
@@ -174,7 +175,7 @@ class BiomeModificationContextImplTest {
 		assertEquals(List.of(carver), generationSettings.getCarvers());
 	}
 
-	private static BiomeModificationContextImpl createContext(Biome biome) {
+	private static BiomeModificationContextImpl createContext(BiomeInfo.Builder biome) {
 		RegistryAccess registries = mock(RegistryAccess.class);
 		Registry<WorldCarver> carvers = mock(Registry.class);
 		Registry<PlacedFeature> placedFeatures = mock(Registry.class);
@@ -183,14 +184,15 @@ class BiomeModificationContextImplTest {
 		return new BiomeModificationContextImpl(registries, biome);
 	}
 
-	private static Biome createBiome() {
-		return new Biome.BiomeBuilder()
+	private static BiomeInfo.Builder createBiome() {
+		Biome biome = new Biome.BiomeBuilder()
 				.hasPrecipitation(false)
 				.temperature(0.5F)
 				.downfall(0.5F)
 				.specialEffects(new BiomeSpecialEffects.Builder().waterColor(0).build())
 				.generationSettings(new BiomeGenerationSettings.PlainBuilder().build())
 				.build();
+		return BiomeInfo.Builder.copyOf(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("fabric", "test")), biome.modifiableBiomeInfo().get());
 	}
 
 	private static MobSpawnSettings cowSpawns() {
@@ -206,12 +208,12 @@ class BiomeModificationContextImplTest {
 				.build();
 	}
 
-	private static List<EntityType<?>> getSpawnTypes(Biome biome, MobCategory category) {
+	private static List<EntityType<?>> getSpawnTypes(BiomeInfo biome, MobCategory category) {
 		return getSpawnTypes(resolveSpawnSettings(biome, EnvironmentAttributes.NATURAL_MOB_SPAWNS.defaultValue()), category);
 	}
 
-	private static MobSpawnSettings resolveSpawnSettings(Biome biome, MobSpawnSettings base) {
-		return biome.getAttributes().applyModifier(
+	private static MobSpawnSettings resolveSpawnSettings(BiomeInfo biome, MobSpawnSettings base) {
+		return biome.attributes().applyModifier(
 				EnvironmentAttributes.NATURAL_MOB_SPAWNS,
 				base
 		);
